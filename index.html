@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASH-STRIKE | CS2 Competitive</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#131722;--line:#252c3a;--red:#ef3434;--muted:#9ba4b5;--white:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#301216 0,transparent 32%),var(--bg);color:var(--white);font:15px/1.5 Arial,sans-serif}
+header{border-bottom:1px solid var(--line);padding:18px max(5vw,20px);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-weight:900;letter-spacing:2px;font-size:22px}.logo span{color:var(--red)}nav{display:flex;gap:18px;color:var(--muted);font-size:14px}
+main{max-width:1100px;margin:45px auto;padding:0 20px}.hero{padding:34px 0 26px}.tag{color:#ff6969;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.02;margin:12px 0}h1 span{color:var(--red)}.sub{color:var(--muted);max-width:650px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{border:0;border-radius:7px;padding:12px 18px;background:var(--red);color:white;font-weight:bold;cursor:pointer}.btn.secondary{background:#252c3a;border:1px solid #394254}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}.stat,.panel,.match{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.stat b{display:block;font-size:24px}.stat small,.muted{color:var(--muted)}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:34px 0 14px}h2{margin:0;font-size:22px}
+.matches{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.match-top{display:flex;justify-content:space-between;align-items:center}.live{color:#ff6969;font-size:12px;font-weight:bold}.match h3{margin:12px 0 4px}.match p{margin:4px 0;color:var(--muted)}.match-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:28px}.notice{border-left:3px solid var(--red);padding:12px 14px;background:#1c1519;color:#d9c6c9;border-radius:4px}
+footer{border-top:1px solid var(--line);padding:25px 20px;text-align:center;color:var(--muted);margin-top:45px;font-size:13px}
+@media(max-width:700px){nav{display:none}.stats{grid-template-columns:1fr}.matches,.grid2{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="logo">CASH<span>-</span>STRIKE</div><nav><span>Partidas</span><span>Cómo funciona</span><span>Mi perfil</span></nav><button class="btn secondary" onclick="steam()">Conectar Steam</button></header>
+<main>
+<section class="hero"><div class="tag">Counter-Strike 2 · 5 vs 5</div><h1>JUEGA EN EQUIPO.<br><span>DEMUESTRA TU NIVEL.</span></h1><p class="sub">Encuentra partidas competitivas, forma tu equipo y compite en una experiencia diseñada para jugadores de CS2.</p><div class="actions"><button class="btn" onclick="alert('Demo: la creación de partidas estará disponible en la siguiente etapa.')">Crear partida</button><button class="btn secondary" onclick="document.getElementById('partidas').scrollIntoView({behavior:'smooth'})">Ver partidas</button></div></section>
+<div class="stats"><div class="stat"><small>Formato</small><b>5 vs 5</b><small>Competitivo</small></div><div class="stat"><small>Moneda de demostración</small><b>USD</b><small>Saldo ficticio</small></div><div class="stat"><small>Estado</small><b>Demo</b><small>Versión inicial</small></div></div>
+<section id="partidas"><div class="section-head"><h2>Partidas disponibles</h2><span class="muted">Salas de demostración</span></div><div class="matches">
+<article class="match"><div class="match-top"><span class="live">● ABIERTA</span><span class="muted">5 vs 5</span></div><h3>Competitiva #001</h3><p>Mapa: Mirage</p><p>Entrada demo: $1 USD por jugador</p><div class="match-bottom"><b>Pozo demo: $10 USD</b><button class="btn" onclick="join('Competitiva #001')">Unirse</button></div></article>
+<article class="match"><div class="match-top"><span class="live">● ABIERTA</span><span class="muted">5 vs 5</span></div><h3>Competitiva #002</h3><p>Mapa: Inferno</p><p>Entrada demo: $1 USD por jugador</p><div class="match-bottom"><b>Pozo demo: $10 USD</b><button class="btn" onclick="join('Competitiva #002')">Unirse</button></div></article>
+</div></section>
+<div class="grid2"><section class="panel"><h2>Mi perfil</h2><p class="muted">Jugador de demostración</p><p>Saldo ficticio: <b>$10.00 USD</b></p><button class="btn secondary" onclick="steam()">Vincular cuenta Steam</button></section><section class="panel"><h2>Información</h2><p class="muted">Cash-Strike está en fase de prototipo. Las partidas y los saldos son simulados.</p></section></div>
+<p class="notice" style="margin-top:18px">Aviso: esta demostración no procesa dinero real, no acepta depósitos ni retiros y todavía no se conecta a Steam ni a servidores de CS2. La versión con dinero real requerirá desarrollo, integración técnica y revisión legal.</p>
+</main><footer>© 2026 CASH-STRIKE · Prototipo de demostración</footer>
+<script>
+function join(name){alert('Te has unido a '+name+' en modo demostración. No se realiza ningún pago.')}
+function steam(){alert('La autenticación de Steam requiere una integración OpenID y un servidor backend. Esta función aún no está activa.')}
+</script>
+</body></html>
