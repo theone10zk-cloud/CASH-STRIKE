@@ -1,0 +1,9 @@
+{
+  "name": "cash-strike",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cash-Strike con inicio de sesión Steam",
+  "dependencies": {
+    "openid": "^2.0.13"
+  }
+}
