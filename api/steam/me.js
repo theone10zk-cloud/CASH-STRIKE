@@ -24,9 +24,18 @@ module.exports = (req, res) => {
   const token = cookie.slice("cs_session=".length);
   const parts = token.split(".");
 
+  if (parts.length !== 2) {
+    return res.status(200).json({
+      authenticated: false
+    });
+  }
+
+  const expected = Buffer.from(sign(parts[0], secret));
+  const received = Buffer.from(parts[1]);
+
   if (
-    parts.length !== 2 ||
-    sign(parts[0], secret) !== parts[1]
+    expected.length !== received.length ||
+    !crypto.timingSafeEqual(expected, received)
   ) {
     return res.status(200).json({
       authenticated: false
@@ -38,9 +47,13 @@ module.exports = (req, res) => {
       Buffer.from(parts[0], "base64url").toString("utf8")
     );
 
+    const age = Date.now() - data.issuedAt;
+
     if (
-      !data.steamId ||
-      Date.now() - data.issuedAt > 604800000
+      !/^\d{17}$/.test(data.steamId) ||
+      !Number.isSafeInteger(data.issuedAt) ||
+      age < 0 ||
+      age > 604800000
     ) {
       return res.status(200).json({
         authenticated: false
