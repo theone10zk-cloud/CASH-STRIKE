@@ -16,9 +16,7 @@
   --white: #f5f7fb;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -42,9 +40,7 @@ header {
   font-size: 22px;
 }
 
-.logo span {
-  color: var(--red);
-}
+.logo span { color: var(--red); }
 
 nav {
   display: flex;
@@ -59,9 +55,7 @@ main {
   padding: 0 20px;
 }
 
-.hero {
-  padding: 34px 0 26px;
-}
+.hero { padding: 34px 0 26px; }
 
 .tag {
   color: #ff6969;
@@ -77,9 +71,7 @@ h1 {
   margin: 12px 0;
 }
 
-h1 span {
-  color: var(--red);
-}
+h1 span { color: var(--red); }
 
 .sub {
   color: var(--muted);
@@ -127,9 +119,7 @@ h1 span {
   font-size: 24px;
 }
 
-.stat small,.muted {
-  color: var(--muted);
-}
+.stat small,.muted { color: var(--muted); }
 
 .section-head {
   display: flex;
@@ -162,9 +152,7 @@ h2 {
   font-weight: bold;
 }
 
-.match h3 {
-  margin: 12px 0 4px;
-}
+.match h3 { margin: 12px 0 4px; }
 
 .match p {
   margin: 4px 0;
@@ -193,6 +181,40 @@ h2 {
   border-radius: 4px;
 }
 
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2px solid var(--red);
+  object-fit: cover;
+  background: #252c3a;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.profile-status {
+  color: #8fda9b;
+  font-size: 13px;
+}
+
+.profile-id {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 footer {
   border-top: 1px solid var(--line);
   padding: 25px 20px;
@@ -203,18 +225,9 @@ footer {
 }
 
 @media(max-width:700px) {
-  nav {
-    display: none;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .matches,.grid2 {
-    grid-template-columns: 1fr;
-  }
-
+  nav { display: none; }
+  .stats { grid-template-columns: 1fr; }
+  .matches,.grid2 { grid-template-columns: 1fr; }
   .section-head {
     align-items: flex-start;
     flex-direction: column;
@@ -335,7 +348,11 @@ footer {
 
   <section class="panel">
     <h2>Mi perfil</h2>
-    <p class="muted">Jugador de demostración</p>
+
+    <div id="steamProfile" class="muted">
+      Comprobando conexión con Steam...
+    </div>
+
     <p>Saldo ficticio: <b>$10.00 USD</b></p>
 
     <button class="btn secondary" onclick="steam()">
@@ -359,7 +376,7 @@ footer {
 </main>
 
 <footer>
-  © 2026 CASH-STRIKE · Prototipo de demostración
+  ©️ 2026 CASH-STRIKE · Prototipo de demostración
 </footer>
 
 <script>
@@ -370,6 +387,63 @@ function join(name) {
 function steam() {
   window.location.href = "/api/steam/login";
 }
+
+async function loadSteamProfile() {
+  const container = document.getElementById("steamProfile");
+
+  try {
+    const response = await fetch("/api/steam/profile");
+    const data = await response.json();
+
+    if (!response.ok || !data.authenticated || !data.personaname) {
+      container.textContent = "Conecta tu cuenta de Steam para ver tu perfil.";
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.className = "profile-row";
+
+    const avatar = document.createElement("img");
+    avatar.className = "profile-avatar";
+    avatar.alt = "Avatar de Steam";
+
+    if (
+      typeof data.avatar === "string" &&
+      data.avatar.startsWith("https://")
+    ) {
+      avatar.src = data.avatar;
+    }
+
+    const details = document.createElement("div");
+
+    const name = document.createElement("div");
+    name.className = "profile-name";
+    name.textContent = data.personaname;
+
+    const status = document.createElement("div");
+    status.className = "profile-status";
+    status.textContent = "● Conectado con Steam";
+
+    const id = document.createElement("div");
+    id.className = "profile-id";
+    id.textContent = "SteamID: " + data.steamId;
+
+    details.appendChild(name);
+    details.appendChild(status);
+    details.appendChild(id);
+
+    row.appendChild(avatar);
+    row.appendChild(details);
+
+    container.textContent = "";
+    container.appendChild(row);
+
+  } catch (error) {
+    container.textContent = "No se pudo cargar el perfil de Steam.";
+  }
+}
+
+loadSteamProfile();
 </script>
 
 </body>
