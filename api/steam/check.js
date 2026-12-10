@@ -4,9 +4,16 @@ module.exports = (req, res) => {
   const appUrl = process.env.APP_URL;
 
   try {
+    if (!appUrl) {
+      return res.status(500).json({
+        ok: false,
+        error: "Falta APP_URL"
+      });
+    }
+
     const relyingParty = new openid.RelyingParty(
-      ${appUrl}/api/steam/callback,
-      ${appUrl}/,
+      appUrl + "/api/steam/callback",
+      appUrl + "/",
       true,
       true,
       []
@@ -18,9 +25,10 @@ module.exports = (req, res) => {
       (error, authUrl) => {
         if (error) {
           console.error("ERROR STEAM:", error);
+
           return res.status(500).json({
             ok: false,
-            error: error.message
+            error: error.message || String(error)
           });
         }
 
@@ -42,7 +50,7 @@ module.exports = (req, res) => {
 
     return res.status(500).json({
       ok: false,
-      error: error.message
+      error: error.message || String(error)
     });
   }
 };
