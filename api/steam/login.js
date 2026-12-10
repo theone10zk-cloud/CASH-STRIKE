@@ -1,5 +1,5 @@
 const openid = require("openid");
-
+console.log("OPENID CARGADO CORRECTAMENTE");
 module.exports = (req, res) => {
   try {
     const appUrl = process.env.APP_URL;
