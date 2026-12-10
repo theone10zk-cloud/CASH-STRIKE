@@ -1,11 +1,12 @@
-const openid = require("openid");
-console.log("OPENID CARGADO CORRECTAMENTE");
 module.exports = (req, res) => {
   try {
+    const openid = require("openid");
+
+    console.log("OPENID CARGADO CORRECTAMENTE");
+
     const appUrl = process.env.APP_URL;
 
     if (!appUrl) {
-      console.error("ERROR: Falta APP_URL");
       return res.status(500).send("Falta configurar APP_URL.");
     }
 
@@ -22,18 +23,21 @@ module.exports = (req, res) => {
       false,
       (error, authUrl) => {
         if (error || !authUrl) {
-          console.error("ERROR STEAM OPENID:", error);
-          return res.status(500).send("Error al conectar con Steam. Revisá los logs.");
+          console.error("ERROR STEAM:", error);
+          return res.status(500).send(
+            "ERROR STEAM: " + (error?.message || String(error))
+          );
         }
 
-        res.writeHead(302, {
-          Location: authUrl
-        });
+        res.writeHead(302, { Location: authUrl });
         res.end();
       }
     );
   } catch (error) {
     console.error("ERROR LOGIN:", error);
-    return res.status(500).send("Error interno al iniciar sesión.");
+
+    return res.status(500).send(
+      "ERROR LOGIN: " + (error.message || String(error))
+    );
   }
 };
