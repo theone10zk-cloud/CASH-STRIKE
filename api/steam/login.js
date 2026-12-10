@@ -11,8 +11,8 @@ module.exports = (req, res) => {
     }
 
     const relyingParty = new openid.RelyingParty(
-      ${appUrl}/api/steam/callback,
-      ${appUrl}/,
+      appUrl + "/api/steam/callback",
+      appUrl + "/",
       true,
       true,
       []
