@@ -22,6 +22,8 @@ module.exports = (req, res) => {
     false,
     (error, authUrl) => {
       if (error || !authUrl) {
+        console.error("Steam OpenID error:", error);
+
         return res.status(500).send(
           "No se pudo conectar con Steam."
         );
