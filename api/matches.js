@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       const response = await supabaseRequest(
-        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at&status=eq.open&order=created_at.desc"
+        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(count)&status=eq.open&order=created_at.desc"
       );
       const data = await response.json();
       if (!response.ok) {
