@@ -26,17 +26,21 @@ module.exports = (req, res) => {
       !result.authenticated ||
       !result.claimedIdentifier
     ) {
+      console.error("Steam verification error:", error);
+
       return res.status(401).send(
         "Steam no pudo verificar tu identidad."
       );
     }
 
     const match = result.claimedIdentifier.match(
-      /^https?:\/\/steamcommunity\.com\/openid\/id\/(\d+)$/
+      /^https:\/\/steamcommunity\.com\/openid\/id\/(\d+)$/
     );
 
     if (!match) {
-      return res.status(401).send("SteamID inválido.");
+      return res.status(401).send(
+        "SteamID inválido."
+      );
     }
 
     const steamId = match[1];
