@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CASH-STRIKE | CS2 Competitive</title>
-
 <style>
 :root {
   color-scheme: dark;
@@ -15,21 +14,17 @@
   --muted: #9ba4b5;
   --white: #f5f7fb;
 }
-
 * { box-sizing: border-box; }
-
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 25px;
 }
-
 body {
   margin: 0;
   background: radial-gradient(circle at 80% 0,#301216 0,transparent 32%),var(--bg);
   color: var(--white);
   font: 15px/1.5 Arial,sans-serif;
 }
-
 header {
   border-bottom: 1px solid var(--line);
   padding: 18px max(5vw,20px);
@@ -39,40 +34,30 @@ header {
   gap: 15px;
   flex-wrap: wrap;
 }
-
 .logo {
   font-weight: 900;
   letter-spacing: 2px;
   font-size: 22px;
 }
-
 .logo span { color: var(--red); }
-
 nav {
   display: flex;
   gap: 18px;
   font-size: 14px;
   flex-wrap: wrap;
 }
-
 nav a {
   color: var(--muted);
   text-decoration: none;
   cursor: pointer;
 }
-
-nav a:hover {
-  color: white;
-}
-
+nav a:hover { color: white; }
 main {
   max-width: 1100px;
   margin: 45px auto;
   padding: 0 20px;
 }
-
 .hero { padding: 34px 0 26px; }
-
 .tag {
   color: #ff6969;
   text-transform: uppercase;
@@ -80,27 +65,22 @@ main {
   font-size: 12px;
   font-weight: bold;
 }
-
 h1 {
   font-size: clamp(36px,6vw,64px);
   line-height: 1.02;
   margin: 12px 0;
 }
-
 h1 span { color: var(--red); }
-
 .sub {
   color: var(--muted);
   max-width: 650px;
 }
-
 .actions {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 24px;
 }
-
 .btn {
   border: 0;
   border-radius: 7px;
@@ -110,33 +90,32 @@ h1 span { color: var(--red); }
   font-weight: bold;
   cursor: pointer;
 }
-
+.btn:hover { filter: brightness(1.12); }
+.btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
 .btn.secondary {
   background: #252c3a;
   border: 1px solid #394254;
 }
-
 .stats {
   display: grid;
   grid-template-columns: repeat(3,1fr);
   gap: 12px;
   margin: 30px 0;
 }
-
 .stat,.panel,.match {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
 }
-
 .stat b {
   display: block;
   font-size: 24px;
 }
-
 .stat small,.muted { color: var(--muted); }
-
 .section-head {
   display: flex;
   justify-content: space-between;
@@ -144,51 +123,43 @@ h1 span { color: var(--red); }
   gap: 12px;
   margin: 34px 0 14px;
 }
-
 h2 {
   margin: 0;
   font-size: 22px;
 }
-
 .matches {
   display: grid;
   grid-template-columns: repeat(2,1fr);
   gap: 14px;
 }
-
 .match-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
 .live {
   color: #ff6969;
   font-size: 12px;
   font-weight: bold;
 }
-
 .match h3 { margin: 12px 0 4px; }
-
 .match p {
   margin: 4px 0;
   color: var(--muted);
 }
-
 .match-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   margin-top: 16px;
 }
-
 .grid2 {
   display: grid;
   grid-template-columns: 1.2fr .8fr;
   gap: 14px;
   margin-top: 28px;
 }
-
 .notice {
   border-left: 3px solid var(--red);
   padding: 12px 14px;
@@ -196,7 +167,6 @@ h2 {
   color: #d9c6c9;
   border-radius: 4px;
 }
-
 .profile-row {
   display: flex;
   align-items: center;
@@ -204,7 +174,6 @@ h2 {
   margin: 18px 0;
   overflow-wrap: anywhere;
 }
-
 .profile-avatar {
   width: 76px;
   height: 76px;
@@ -214,23 +183,87 @@ h2 {
   background: #252c3a;
   flex-shrink: 0;
 }
-
 .profile-name {
   font-size: 19px;
   font-weight: bold;
 }
-
 .profile-status {
   color: #8fda9b;
   font-size: 13px;
 }
-
 .profile-id {
   color: var(--muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-
+/* FORMULARIO DE CREAR PARTIDA */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,.78);
+  padding: 20px;
+  align-items: center;
+  justify-content: center;
+}
+.modal.open { display: flex; }
+.modal-content {
+  width: 100%;
+  max-width: 460px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 15px 60px rgba(0,0,0,.5);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.close-btn {
+  background: transparent;
+  color: white;
+  border: 0;
+  font-size: 25px;
+  cursor: pointer;
+}
+.field {
+  margin-bottom: 16px;
+}
+.field label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: bold;
+}
+.field input,
+.field select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 7px;
+  border: 1px solid #394254;
+  background: #090b10;
+  color: white;
+  font-size: 15px;
+}
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--red);
+}
+.form-help {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+.form-message {
+  margin: 12px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.form-message.error { color: #ff7777; }
+.form-message.success { color: #8fda9b; }
 footer {
   border-top: 1px solid var(--line);
   padding: 25px 20px;
@@ -239,238 +272,356 @@ footer {
   margin-top: 45px;
   font-size: 13px;
 }
-
 @media(max-width:700px) {
-  header {
-    justify-content: center;
-  }
-
+  header { justify-content: center; }
   nav {
     width: 100%;
     justify-content: center;
     gap: 15px;
   }
-
   .stats { grid-template-columns: 1fr; }
   .matches,.grid2 { grid-template-columns: 1fr; }
-
   .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .match-bottom {
     align-items: flex-start;
     flex-direction: column;
   }
 }
 </style>
 </head>
-
 <body>
-
 <header>
   <div class="logo">CASH<span>-</span>STRIKE</div>
-
   <nav>
     <a href="#partidas">Partidas</a>
     <a href="#informacion">Cómo funciona</a>
     <a href="#mi-perfil">Mi perfil</a>
   </nav>
-
   <button class="btn secondary" onclick="steam()">
     Conectar Steam
   </button>
 </header>
-
 <main>
-
 <section class="hero">
   <div class="tag">Counter-Strike 2 · 5 vs 5</div>
-
   <h1>
     JUEGA EN EQUIPO.<br>
     <span>DEMUESTRA TU NIVEL.</span>
   </h1>
-
   <p class="sub">
     Encuentra partidas competitivas, forma tu equipo y compite en una experiencia diseñada para jugadores de CS2.
   </p>
-
   <div class="actions">
-    <button class="btn" onclick="alert('Demo: la creación de partidas estará disponible en la siguiente etapa.')">
+    <button class="btn" onclick="openCreateModal()">
       Crear partida
     </button>
-
     <button class="btn secondary" onclick="document.getElementById('partidas').scrollIntoView({behavior:'smooth'})">
       Ver partidas
     </button>
   </div>
 </section>
-
 <div class="stats">
   <div class="stat">
     <small>Formato</small>
     <b>5 vs 5</b>
     <small>Competitivo</small>
   </div>
-
   <div class="stat">
     <small>Moneda de demostración</small>
     <b>USD</b>
     <small>Saldo ficticio</small>
   </div>
-
   <div class="stat">
     <small>Estado</small>
     <b>Demo</b>
     <small>Versión inicial</small>
   </div>
 </div>
-
 <section id="partidas">
   <div class="section-head">
     <h2>Partidas disponibles</h2>
-    <span class="muted">Salas de demostración</span>
+    <div class="actions" style="margin:0">
+      <span class="muted" id="matchCount">Cargando partidas...</span>
+      <button class="btn secondary" onclick="loadMatches()">Actualizar</button>
+    </div>
   </div>
-
-  <div class="matches">
-
-    <article class="match">
-      <div class="match-top">
-        <span class="live">● ABIERTA</span>
-        <span class="muted">5 vs 5</span>
-      </div>
-
-      <h3>Competitiva #001</h3>
-      <p>Mapa: Mirage</p>
-      <p>Entrada demo: $1 USD por jugador</p>
-
-      <div class="match-bottom">
-        <b>Pozo demo: $10 USD</b>
-        <button class="btn" onclick="join('Competitiva #001')">
-          Unirse
-        </button>
-      </div>
-    </article>
-
-    <article class="match">
-      <div class="match-top">
-        <span class="live">● ABIERTA</span>
-        <span class="muted">5 vs 5</span>
-      </div>
-
-      <h3>Competitiva #002</h3>
-      <p>Mapa: Inferno</p>
-      <p>Entrada demo: $1 USD por jugador</p>
-
-      <div class="match-bottom">
-        <b>Pozo demo: $10 USD</b>
-        <button class="btn" onclick="join('Competitiva #002')">
-          Unirse
-        </button>
-      </div>
-    </article>
-
+  <div class="matches" id="matchesList">
+    <p class="muted">Cargando partidas...</p>
   </div>
 </section>
-
 <div class="grid2">
-
   <section class="panel" id="mi-perfil">
     <h2>Mi perfil</h2>
-
     <div id="steamProfile" class="muted">
       Comprobando conexión con Steam...
     </div>
-
     <p>Saldo ficticio: <b>$10.00 USD</b></p>
-
     <button class="btn secondary" onclick="steam()">
       Vincular cuenta Steam
     </button>
   </section>
-
   <section class="panel" id="informacion">
     <h2>Información</h2>
     <p class="muted">
       Cash-Strike está en fase de prototipo. Las partidas y los saldos son simulados.
     </p>
   </section>
-
 </div>
-
 <p class="notice" style="margin-top:18px">
   Aviso: esta demostración no procesa dinero real, no acepta depósitos ni retiros y todavía no se conecta a servidores de CS2. La versión con dinero real requerirá desarrollo, integración técnica y revisión legal.
 </p>
-
 </main>
-
+<!-- VENTANA PARA CREAR PARTIDA -->
+<div class="modal" id="createModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Crear partida</h2>
+      <button class="close-btn" onclick="closeCreateModal()" aria-label="Cerrar">&times;</button>
+    </div>
+    <form id="createForm">
+      <div class="field">
+        <label for="matchName">Nombre de la sala</label>
+        <input
+          id="matchName"
+          type="text"
+          placeholder="Ejemplo: Mi partida competitiva"
+          minlength="3"
+          maxlength="40"
+          required
+        >
+      </div>
+      <div class="field">
+        <label for="matchMap">Seleccionar mapa</label>
+        <select id="matchMap" required>
+          <option value="Mirage">Mirage</option>
+          <option value="Inferno">Inferno</option>
+          <option value="Dust2">Dust2</option>
+          <option value="Ancient">Ancient</option>
+          <option value="Nuke">Nuke</option>
+          <option value="Anubis">Anubis</option>
+          <option value="Overpass">Overpass</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="entryFee">Entrada de demostración (USD)</label>
+        <input
+          id="entryFee"
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          value="1"
+          required
+        >
+        <div class="form-help">
+          Es un importe ficticio. No se cobra dinero.
+        </div>
+      </div>
+      <div id="createMessage" class="form-message" aria-live="polite"></div>
+      <button class="btn" id="createSubmit" type="submit" style="width:100%">
+        Crear sala
+      </button>
+      <button
+        class="btn secondary"
+        type="button"
+        onclick="closeCreateModal()"
+        style="width:100%;margin-top:10px"
+      >
+        Cancelar
+      </button>
+    </form>
+  </div>
+</div>
 <footer>
-  ©️ 2026 CASH-STRIKE · Prototipo de demostración
+  © 2026 CASH-STRIKE · Prototipo de demostración
 </footer>
-
 <script>
-function join(name) {
-  alert('Te has unido a ' + name + ' en modo demostración. No se realiza ningún pago.');
-}
-
 function steam() {
   window.location.href = "/api/steam/login";
 }
-
+function openCreateModal() {
+  document.getElementById("createModal").classList.add("open");
+  document.getElementById("createMessage").textContent = "";
+}
+function closeCreateModal() {
+  document.getElementById("createModal").classList.remove("open");
+}
+document.getElementById("createModal").addEventListener("click", function(event) {
+  if (event.target === this) {
+    closeCreateModal();
+  }
+});
 async function loadSteamProfile() {
   const container = document.getElementById("steamProfile");
-
   try {
     const response = await fetch("/api/steam/profile");
     const data = await response.json();
-
     if (!response.ok || !data.authenticated || !data.personaname) {
       container.textContent = "Conecta tu cuenta de Steam para ver tu perfil.";
       return;
     }
-
     const row = document.createElement("div");
     row.className = "profile-row";
-
     const avatar = document.createElement("img");
     avatar.className = "profile-avatar";
     avatar.alt = "Avatar de Steam";
-
     if (
       typeof data.avatar === "string" &&
       data.avatar.startsWith("https://")
     ) {
       avatar.src = data.avatar;
     }
-
     const details = document.createElement("div");
-
     const name = document.createElement("div");
     name.className = "profile-name";
     name.textContent = data.personaname;
-
     const status = document.createElement("div");
     status.className = "profile-status";
     status.textContent = "● Conectado con Steam";
-
     const id = document.createElement("div");
     id.className = "profile-id";
     id.textContent = "SteamID: " + data.steamId;
-
     details.appendChild(name);
     details.appendChild(status);
     details.appendChild(id);
-
     row.appendChild(avatar);
     row.appendChild(details);
-
     container.textContent = "";
     container.appendChild(row);
-
   } catch (error) {
     container.textContent = "No se pudo cargar el perfil de Steam.";
   }
 }
-
+async function loadMatches() {
+  const container = document.getElementById("matchesList");
+  const count = document.getElementById("matchCount");
+  container.textContent = "Cargando partidas...";
+  count.textContent = "Consultando...";
+  try {
+    const response = await fetch("/api/matches");
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "No se pudieron cargar las partidas.");
+    }
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    container.textContent = "";
+    count.textContent = matches.length + " partidas disponibles";
+    if (matches.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Todavía no hay partidas. ¡Puedes crear la primera!";
+      container.appendChild(empty);
+      return;
+    }
+    matches.forEach(match => {
+      const card = document.createElement("article");
+      card.className = "match";
+      const top = document.createElement("div");
+      top.className = "match-top";
+      const status = document.createElement("span");
+      status.className = "live";
+      status.textContent = "● ABIERTA";
+      const format = document.createElement("span");
+      format.className = "muted";
+      format.textContent = "5 vs 5";
+      top.appendChild(status);
+      top.appendChild(format);
+      const title = document.createElement("h3");
+      title.textContent = match.name;
+      const map = document.createElement("p");
+      map.textContent = "Mapa: " + match.map;
+      const fee = document.createElement("p");
+      fee.textContent = "Entrada demo: $" +
+        Number(match.entry_fee).toFixed(2) + " USD por jugador";
+      const bottom = document.createElement("div");
+      bottom.className = "match-bottom";
+      const prize = document.createElement("b");
+      prize.textContent = "Pozo demo: $" +
+        (Number(match.entry_fee) * 10).toFixed(2) + " USD";
+      const joinButton = document.createElement("button");
+      joinButton.className = "btn";
+      joinButton.textContent = "Unirse";
+      joinButton.addEventListener("click", function() {
+        alert("La función para unirse a salas estará disponible en la siguiente etapa. No se realiza ningún pago.");
+      });
+      bottom.appendChild(prize);
+      bottom.appendChild(joinButton);
+      card.appendChild(top);
+      card.appendChild(title);
+      card.appendChild(map);
+      card.appendChild(fee);
+      card.appendChild(bottom);
+      container.appendChild(card);
+    });
+  } catch (error) {
+    container.textContent = "";
+    const message = document.createElement("p");
+    message.className = "form-message error";
+    message.textContent = error.message || "Error al cargar las partidas.";
+    container.appendChild(message);
+    count.textContent = "Error al cargar";
+  }
+}
+document.getElementById("createForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = document.getElementById("createSubmit");
+  const message = document.getElementById("createMessage");
+  const name = document.getElementById("matchName").value.trim();
+  const map = document.getElementById("matchMap").value;
+  const entryFee = Number(document.getElementById("entryFee").value);
+  if (
+    name.length < 3 ||
+    name.length > 40 ||
+    !Number.isFinite(entryFee) ||
+    entryFee < 0 ||
+    entryFee > 100
+  ) {
+    message.className = "form-message error";
+    message.textContent = "Revisa el nombre y el importe de la partida.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Creando...";
+  message.textContent = "";
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        map: map,
+        entry_fee: entryFee
+      })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "No se pudo crear la partida.");
+    }
+    message.className = "form-message success";
+    message.textContent = "¡Partida creada correctamente!";
+    document.getElementById("createForm").reset();
+    await loadMatches();
+    setTimeout(() => {
+      closeCreateModal();
+      document.getElementById("partidas").scrollIntoView({
+        behavior: "smooth"
+      });
+    }, 1000);
+  } catch (error) {
+    message.className = "form-message error";
+    message.textContent = error.message || "Error al crear la partida.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Crear sala";
+  }
+});
 loadSteamProfile();
+loadMatches();
 </script>
-
 </body>
 </html>
