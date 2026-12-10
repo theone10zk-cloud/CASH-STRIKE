@@ -12,8 +12,8 @@ module.exports = (req, res) => {
   }
 
   const relyingParty = new openid.RelyingParty(
-    ${appUrl}/api/steam/callback,
-    ${appUrl}/,
+    appUrl + "/api/steam/callback",
+    appUrl + "/",
     true,
     true,
     []
@@ -57,15 +57,15 @@ module.exports = (req, res) => {
       .update(payload)
       .digest("base64url");
 
-    const token = ${payload}.${signature};
+    const token = payload + "." + signature;
 
     res.setHeader(
       "Set-Cookie",
-      cs_session=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800
+      "cs_session=" + token + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800"
     );
 
     res.writeHead(302, {
-      Location: ${appUrl}/?steam=connected
+      Location: appUrl + "/?steam=connected"
     });
 
     res.end();
