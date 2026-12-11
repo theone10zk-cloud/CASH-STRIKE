@@ -169,17 +169,52 @@ h2 {
 .join-message.success { color: #8fda9b; }
 .join-message.error { color: #ff7777; }
 
-/* Lista de jugadores de cada partida */
+/* Equipos T y CT */
 .roster-title {
   font-size: 13px;
   font-weight: bold;
   margin: 16px 0 9px;
   color: #dce1eb;
 }
-.roster {
+.teams-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 8px;
+  gap: 10px;
+  margin-top: 10px;
+}
+.team-panel {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0d111a;
+}
+.team-panel.terrorists {
+  border-top: 3px solid #d69a42;
+}
+.team-panel.counter-terrorists {
+  border-top: 3px solid #5799d8;
+}
+.team-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+.terrorists .team-heading { color: #e9b766; }
+.counter-terrorists .team-heading { color: #80b9ed; }
+.team-count {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.team-roster {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
 }
 .roster-player {
   display: flex;
@@ -188,7 +223,7 @@ h2 {
   min-width: 0;
   padding: 8px;
   border: 1px solid var(--line);
-  background: #0d111a;
+  background: #131925;
   border-radius: 8px;
 }
 .roster-avatar {
@@ -225,6 +260,11 @@ h2 {
 .roster-empty .roster-avatar {
   border: 1px dashed #394254;
   background: #171d29;
+}
+.unassigned-note {
+  color: #d9b77a;
+  font-size: 11px;
+  margin-top: 9px;
 }
 .grid2 {
   display: grid;
@@ -360,7 +400,7 @@ footer {
   }
 }
 @media(max-width:380px) {
-  .roster { grid-template-columns: 1fr; }
+  .teams-grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -668,7 +708,48 @@ function createEmptySlot() {
   return item;
 }
 
-async function joinMatch(matchId, button, currentCount) {
+function renderTeam(teamName, teamCode, players, capacity, teamClass) {
+  const panel = document.createElement("div");
+  panel.className = "team-panel " + teamClass;
+
+  const heading = document.createElement("div");
+  heading.className = "team-heading";
+
+  const name = document.createElement("span");
+  name.textContent = teamName;
+
+  const count = document.createElement("span");
+  count.className = "team-count";
+  count.textContent = players.length + "/" + capacity;
+
+  heading.appendChild(name);
+  heading.appendChild(count);
+
+  const roster = document.createElement("div");
+  roster.className = "team-roster";
+
+  players.forEach(player => {
+    const isYou = Boolean(
+      currentSteamProfile &&
+      String(player.steamId) === currentSteamProfile.steamId
+    );
+
+    roster.appendChild(createRosterPlayer(player, isYou));
+  });
+
+  const emptySlots = Math.max(0, capacity - players.length);
+
+  for (let i = 0; i < emptySlots; i++) {
+    roster.appendChild(createEmptySlot());
+  }
+
+  panel.appendChild(heading);
+  panel.appendChild(roster);
+
+  return panel;
+}
+
+async function joinMatch(matchId, button) {
   button.disabled = true;
   button.textContent = "Uniéndote...";
 
@@ -697,7 +778,7 @@ async function joinMatch(matchId, button, currentCount) {
 
     joinNotice = {
       matchId: String(matchId),
-      message: result.message || "¡Te has unido correctamente!"
+      message: result.message || "¡Te has unido correctamente al equipo " + (result.team || "") + "!"
     };
 
     await loadMatches();
@@ -765,7 +846,11 @@ async function loadMatches() {
 
       const currentPlayers = Math.max(players.length, aggregateCount);
       const maxPlayers = Number(match.max_players || 10);
+      const teamCapacity = Math.ceil(maxPlayers / 2);
       const isFull = currentPlayers >= maxPlayers;
+
+      const terroristPlayers = players.filter(player => player.team === "T");
+      const counterTerroristPlayers = players.filter(player => player.team === "CT");
 
       const isJoined = Boolean(
         currentSteamProfile &&
@@ -801,40 +886,43 @@ async function loadMatches() {
       const playerCount = document.createElement("div");
       playerCount.className = "player-count";
       playerCount.textContent = currentPlayers + "/" +
-        maxPlayers + " jugadores";
+        maxPlayers + " jugadores en total";
 
       const rosterTitle = document.createElement("div");
       rosterTitle.className = "roster-title";
-      rosterTitle.textContent = "Jugadores de la partida";
+      rosterTitle.textContent = "Distribución de equipos";
 
-      const roster = document.createElement("div");
-      roster.className = "roster";
+      const teams = document.createElement("div");
+      teams.className = "teams-grid";
 
-      players.forEach(player => {
-        const isYou = Boolean(
-          currentSteamProfile &&
-          String(player.steamId) === currentSteamProfile.steamId
-        );
+      teams.appendChild(
+        renderTeam(
+          "TERRORISTAS",
+          "T",
+          terroristPlayers,
+          teamCapacity,
+          "terrorists"
+        )
+      );
 
-        roster.appendChild(createRosterPlayer(player, isYou));
-      });
+      teams.appendChild(
+        renderTeam(
+          "ANTITERRORISTAS",
+          "CT",
+          counterTerroristPlayers,
+          teamCapacity,
+          "counter-terrorists"
+        )
+      );
 
-      // Si hay participantes sin perfil disponible, reservamos su lugar.
       const unknownPlayers = Math.max(0, currentPlayers - players.length);
 
-      for (let i = 0; i < unknownPlayers; i++) {
-        const unknown = createRosterPlayer({
-          name: "Jugador conectado",
-          avatar: ""
-        }, false);
-        roster.appendChild(unknown);
-      }
-
-      // Mostramos los espacios que todavía están libres.
-      const emptySlots = Math.max(0, maxPlayers - currentPlayers);
-
-      for (let i = 0; i < emptySlots; i++) {
-        roster.appendChild(createEmptySlot());
+      if (unknownPlayers > 0) {
+        const note = document.createElement("div");
+        note.className = "unassigned-note";
+        note.textContent = unknownPlayers +
+          " jugador(es) sin perfil disponible para mostrar su equipo.";
+        teams.appendChild(note);
       }
 
       const bottom = document.createElement("div");
@@ -856,7 +944,7 @@ async function loadMatches() {
       } else {
         joinButton.textContent = "Unirse";
         joinButton.addEventListener("click", function() {
-          joinMatch(match.id, joinButton, currentPlayers);
+          joinMatch(match.id, joinButton);
         });
       }
 
@@ -879,7 +967,7 @@ async function loadMatches() {
       card.appendChild(fee);
       card.appendChild(playerCount);
       card.appendChild(rosterTitle);
-      card.appendChild(roster);
+      card.appendChild(teams);
       card.appendChild(bottom);
       card.appendChild(joinMessage);
 
