@@ -168,6 +168,64 @@ h2 {
 }
 .join-message.success { color: #8fda9b; }
 .join-message.error { color: #ff7777; }
+
+/* Lista de jugadores de cada partida */
+.roster-title {
+  font-size: 13px;
+  font-weight: bold;
+  margin: 16px 0 9px;
+  color: #dce1eb;
+}
+.roster {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+}
+.roster-player {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: #0d111a;
+  border-radius: 8px;
+}
+.roster-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #252c3a;
+  flex-shrink: 0;
+}
+.roster-details {
+  min-width: 0;
+  overflow: hidden;
+}
+.roster-name {
+  font-size: 12px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roster-you {
+  display: inline-block;
+  color: #8fda9b;
+  font-size: 10px;
+  font-weight: bold;
+  margin-left: 4px;
+}
+.roster-empty {
+  color: #737e91;
+  font-size: 11px;
+  font-weight: normal;
+}
+.roster-empty .roster-avatar {
+  border: 1px dashed #394254;
+  background: #171d29;
+}
 .grid2 {
   display: grid;
   grid-template-columns: 1.2fr .8fr;
@@ -300,6 +358,9 @@ footer {
     align-items: flex-start;
     flex-direction: column;
   }
+}
+@media(max-width:380px) {
+  .roster { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -465,6 +526,9 @@ footer {
 </footer>
 
 <script>
+let currentSteamProfile = null;
+let joinNotice = null;
+
 function steam() {
   window.location.href = "/api/steam/login";
 }
@@ -486,6 +550,7 @@ document.getElementById("createModal").addEventListener("click", function(event)
 
 async function loadSteamProfile() {
   const container = document.getElementById("steamProfile");
+  currentSteamProfile = null;
 
   try {
     const response = await fetch("/api/steam/profile");
@@ -495,6 +560,13 @@ async function loadSteamProfile() {
       container.textContent = "Conecta tu cuenta de Steam para ver tu perfil.";
       return;
     }
+
+    currentSteamProfile = {
+      steamId: String(data.steamId || ""),
+      name: data.personaname,
+      avatar: data.avatar || "",
+      profileUrl: data.profileUrl || ""
+    };
 
     const row = document.createElement("div");
     row.className = "profile-row";
@@ -533,16 +605,72 @@ async function loadSteamProfile() {
 
     container.textContent = "";
     container.appendChild(row);
+
   } catch (error) {
     container.textContent = "No se pudo cargar el perfil de Steam.";
   }
 }
 
-async function joinMatch(matchId, button, countElement, messageElement, currentCount) {
+function createRosterPlayer(player, isYou) {
+  const item = document.createElement("div");
+  item.className = "roster-player";
+
+  const avatar = document.createElement("img");
+  avatar.className = "roster-avatar";
+  avatar.alt = "Avatar de jugador";
+
+  if (
+    typeof player.avatar === "string" &&
+    player.avatar.startsWith("https://")
+  ) {
+    avatar.src = player.avatar;
+  }
+
+  const details = document.createElement("div");
+  details.className = "roster-details";
+
+  const name = document.createElement("div");
+  name.className = "roster-name";
+  name.textContent = player.name || "Jugador Steam";
+
+  if (isYou) {
+    const you = document.createElement("span");
+    you.className = "roster-you";
+    you.textContent = "TÚ";
+    name.appendChild(you);
+  }
+
+  details.appendChild(name);
+  item.appendChild(avatar);
+  item.appendChild(details);
+
+  return item;
+}
+
+function createEmptySlot() {
+  const item = document.createElement("div");
+  item.className = "roster-player roster-empty";
+
+  const avatar = document.createElement("div");
+  avatar.className = "roster-avatar";
+
+  const details = document.createElement("div");
+  details.className = "roster-details";
+
+  const name = document.createElement("div");
+  name.className = "roster-name";
+  name.textContent = "Esperando jugador...";
+
+  details.appendChild(name);
+  item.appendChild(avatar);
+  item.appendChild(details);
+
+  return item;
+}
+
+async function joinMatch(matchId, button, currentCount) {
   button.disabled = true;
   button.textContent = "Uniéndote...";
-  messageElement.textContent = "";
-  messageElement.className = "join-message";
 
   try {
     const response = await fetch("/api/matches", {
@@ -567,35 +695,33 @@ async function joinMatch(matchId, button, countElement, messageElement, currentC
       throw new Error(result.message || "No se pudo unir a la partida.");
     }
 
-    const newCount = Number(result.players || (currentCount + 1));
+    joinNotice = {
+      matchId: String(matchId),
+      message: result.message || "¡Te has unido correctamente!"
+    };
 
-    countElement.textContent = newCount + "/10 jugadores";
-    button.textContent = "Unido";
-    button.disabled = true;
-
-    messageElement.className = "join-message success";
-    messageElement.textContent = result.message || "¡Te has unido correctamente!";
-
-    if (newCount >= 10) {
-      const status = button.closest(".match").querySelector(".live");
-      status.textContent = "● COMPLETA";
-      status.classList.add("full");
-    }
+    await loadMatches();
 
   } catch (error) {
+    const errorMessage = error.message || "Error al unirse.";
+
+    if (errorMessage.toLowerCase().includes("ya estás unido")) {
+      joinNotice = {
+        matchId: String(matchId),
+        message: "Ya estás unido a esta partida."
+      };
+      await loadMatches();
+      return;
+    }
+
+    const card = button.closest(".match");
+    const messageElement = card.querySelector(".join-message");
+
     messageElement.className = "join-message error";
-    messageElement.textContent = error.message || "Error al unirse.";
+    messageElement.textContent = errorMessage;
 
     button.disabled = false;
     button.textContent = "Unirse";
-
-    if (
-      error.message &&
-      error.message.toLowerCase().includes("ya estás unido")
-    ) {
-      button.textContent = "Ya unido";
-      button.disabled = true;
-    }
   }
 }
 
@@ -631,13 +757,22 @@ async function loadMatches() {
       const card = document.createElement("article");
       card.className = "match";
 
-      const playersData = Array.isArray(match.match_players)
-        ? match.match_players
-        : [];
+      const players = Array.isArray(match.players) ? match.players : [];
 
-      const currentPlayers = Number(playersData[0]?.count || 0);
+      const aggregateCount = Number(
+        match.match_players?.[0]?.count || 0
+      );
+
+      const currentPlayers = Math.max(players.length, aggregateCount);
       const maxPlayers = Number(match.max_players || 10);
       const isFull = currentPlayers >= maxPlayers;
+
+      const isJoined = Boolean(
+        currentSteamProfile &&
+        players.some(player =>
+          String(player.steamId) === currentSteamProfile.steamId
+        )
+      );
 
       const top = document.createElement("div");
       top.className = "match-top";
@@ -668,6 +803,40 @@ async function loadMatches() {
       playerCount.textContent = currentPlayers + "/" +
         maxPlayers + " jugadores";
 
+      const rosterTitle = document.createElement("div");
+      rosterTitle.className = "roster-title";
+      rosterTitle.textContent = "Jugadores de la partida";
+
+      const roster = document.createElement("div");
+      roster.className = "roster";
+
+      players.forEach(player => {
+        const isYou = Boolean(
+          currentSteamProfile &&
+          String(player.steamId) === currentSteamProfile.steamId
+        );
+
+        roster.appendChild(createRosterPlayer(player, isYou));
+      });
+
+      // Si hay participantes sin perfil disponible, reservamos su lugar.
+      const unknownPlayers = Math.max(0, currentPlayers - players.length);
+
+      for (let i = 0; i < unknownPlayers; i++) {
+        const unknown = createRosterPlayer({
+          name: "Jugador conectado",
+          avatar: ""
+        }, false);
+        roster.appendChild(unknown);
+      }
+
+      // Mostramos los espacios que todavía están libres.
+      const emptySlots = Math.max(0, maxPlayers - currentPlayers);
+
+      for (let i = 0; i < emptySlots; i++) {
+        roster.appendChild(createEmptySlot());
+      }
+
       const bottom = document.createElement("div");
       bottom.className = "match-bottom";
 
@@ -678,26 +847,28 @@ async function loadMatches() {
       const joinButton = document.createElement("button");
       joinButton.className = "btn";
 
-      if (isFull) {
+      if (isJoined) {
+        joinButton.textContent = "Unido";
+        joinButton.disabled = true;
+      } else if (isFull) {
         joinButton.textContent = "Partida completa";
         joinButton.disabled = true;
       } else {
         joinButton.textContent = "Unirse";
+        joinButton.addEventListener("click", function() {
+          joinMatch(match.id, joinButton, currentPlayers);
+        });
       }
 
       const joinMessage = document.createElement("div");
       joinMessage.className = "join-message";
       joinMessage.setAttribute("aria-live", "polite");
 
-      joinButton.addEventListener("click", function() {
-        joinMatch(
-          match.id,
-          joinButton,
-          playerCount,
-          joinMessage,
-          currentPlayers
-        );
-      });
+      if (joinNotice && joinNotice.matchId === String(match.id)) {
+        joinMessage.className = "join-message success";
+        joinMessage.textContent = joinNotice.message;
+        joinNotice = null;
+      }
 
       bottom.appendChild(prize);
       bottom.appendChild(joinButton);
@@ -707,6 +878,8 @@ async function loadMatches() {
       card.appendChild(map);
       card.appendChild(fee);
       card.appendChild(playerCount);
+      card.appendChild(rosterTitle);
+      card.appendChild(roster);
       card.appendChild(bottom);
       card.appendChild(joinMessage);
 
@@ -794,8 +967,12 @@ document.getElementById("createForm").addEventListener("submit", async function(
   }
 });
 
-loadSteamProfile();
-loadMatches();
+async function initializePage() {
+  await loadSteamProfile();
+  await loadMatches();
+}
+
+initializePage();
 </script>
 
 </body>
