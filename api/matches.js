@@ -100,7 +100,7 @@ async function getSteamPlayers(steamIds) {
     }
 
     const data = await response.json();
-    const players = data.response?.players || {};
+    const players = data.response?.players || [];
 
     const result = {};
 
@@ -125,7 +125,7 @@ module.exports = async (req, res) => {
     // CARGAR PARTIDAS Y PARTICIPANTES
     if (req.method === "GET") {
       const response = await supabaseRequest(
-        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(steam_id)&status=eq.open&order=created_at.desc"
+        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(steam_id,team)&status=eq.open&order=created_at.desc"
       );
 
       const data = await response.json();
@@ -150,16 +150,29 @@ module.exports = async (req, res) => {
       // Consultar los perfiles en Steam
       const steamProfiles = await getSteamPlayers(steamIds);
 
-      // Preparar las partidas con sus participantes
+      // Preparar las partidas con sus participantes y equipos
       const matches = data.map(match => {
         const participants = (match.match_players || []).map(player => {
-          return steamProfiles[player.steam_id] || {
+          const profile = steamProfiles[player.steam_id] || {
             steamId: player.steam_id,
             name: "Jugador Steam",
             avatar: "",
             profileUrl: ""
           };
+
+          return {
+            ...profile,
+            team: player.team || "T"
+          };
         });
+
+        const terroristCount = participants.filter(
+          player => player.team === "T"
+        ).length;
+
+        const counterTerroristCount = participants.filter(
+          player => player.team === "CT"
+        ).length;
 
         return {
           ...match,
@@ -168,7 +181,11 @@ module.exports = async (req, res) => {
               count: participants.length
             }
           ],
-          players: participants
+          players: participants,
+          teams: {
+            T: terroristCount,
+            CT: counterTerroristCount
+          }
         };
       });
 
