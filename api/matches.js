@@ -1,32 +1,43 @@
 const crypto = require("crypto");
+
 function getSteamSession(req) {
   const secret = process.env.SESSION_SECRET;
   if (!secret) return null;
+
   const cookie = (req.headers.cookie || "")
     .split(";")
     .map(v => v.trim())
     .find(v => v.startsWith("cs_session="));
+
   if (!cookie) return null;
+
   const token = cookie.slice("cs_session=".length);
   const parts = token.split(".");
+
   if (parts.length !== 2) return null;
+
   const signature = crypto
     .createHmac("sha256", secret)
     .update(parts[0])
     .digest("base64url");
+
   const expected = Buffer.from(signature);
   const received = Buffer.from(parts[1]);
+
   if (
     expected.length !== received.length ||
     !crypto.timingSafeEqual(expected, received)
   ) {
     return null;
   }
+
   try {
     const session = JSON.parse(
       Buffer.from(parts[0], "base64url").toString("utf8")
     );
+
     const age = Date.now() - session.issuedAt;
+
     if (
       !/^\d{17}$/.test(session.steamId) ||
       !Number.isSafeInteger(session.issuedAt) ||
@@ -35,17 +46,21 @@ function getSteamSession(req) {
     ) {
       return null;
     }
+
     return session.steamId;
   } catch {
     return null;
   }
 }
+
 async function supabaseRequest(path, options = {}) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
+
   if (!url || !key) {
     throw new Error("Falta configurar Supabase en Vercel.");
   }
+
   return fetch(
     url.replace(/\/$/, "") + "/rest/v1/" + path,
     {
@@ -59,39 +74,131 @@ async function supabaseRequest(path, options = {}) {
     }
   );
 }
+
+// Obtener los perfiles públicos de Steam
+async function getSteamPlayers(steamIds) {
+  const apiKey = process.env.STEAM_API_KEY;
+
+  if (!apiKey || steamIds.length === 0) {
+    return {};
+  }
+
+  try {
+    const params = new URLSearchParams({
+      key: apiKey,
+      steamids: steamIds.join(",")
+    });
+
+    const response = await fetch(
+      "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?" +
+      params.toString()
+    );
+
+    if (!response.ok) {
+      console.error("Steam API error:", response.status);
+      return {};
+    }
+
+    const data = await response.json();
+    const players = data.response?.players || {};
+
+    const result = {};
+
+    players.forEach(player => {
+      result[player.steamid] = {
+        steamId: player.steamid,
+        name: player.personaname || "Jugador Steam",
+        avatar: player.avatarfull || player.avatarmedium || "",
+        profileUrl: player.profileurl || ""
+      };
+    });
+
+    return result;
+  } catch (error) {
+    console.error("Steam profiles error:", error);
+    return {};
+  }
+}
+
 module.exports = async (req, res) => {
   try {
+    // CARGAR PARTIDAS Y PARTICIPANTES
     if (req.method === "GET") {
       const response = await supabaseRequest(
-        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(count)&status=eq.open&order=created_at.desc"
+        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(steam_id)&status=eq.open&order=created_at.desc"
       );
+
       const data = await response.json();
+
       if (!response.ok) {
         console.error("Supabase error:", data);
+
         return res.status(502).json({
           error: "No se pudieron cargar las partidas."
         });
       }
+
+      // Recopilar todos los SteamID de las partidas
+      const steamIds = [
+        ...new Set(
+          data.flatMap(match =>
+            (match.match_players || []).map(player => player.steam_id)
+          )
+        )
+      ];
+
+      // Consultar los perfiles en Steam
+      const steamProfiles = await getSteamPlayers(steamIds);
+
+      // Preparar las partidas con sus participantes
+      const matches = data.map(match => {
+        const participants = (match.match_players || []).map(player => {
+          return steamProfiles[player.steam_id] || {
+            steamId: player.steam_id,
+            name: "Jugador Steam",
+            avatar: "",
+            profileUrl: ""
+          };
+        });
+
+        return {
+          ...match,
+          match_players: [
+            {
+              count: participants.length
+            }
+          ],
+          players: participants
+        };
+      });
+
       return res.status(200).json({
-        matches: data
+        matches
       });
     }
+
+    // ACCIONES POST
     if (req.method === "POST") {
       const steamId = getSteamSession(req);
+
       if (!steamId) {
         return res.status(401).json({
           error: "Debes iniciar sesión con Steam."
         });
       }
+
       const body = req.body || {};
+
       // UNIRSE A UNA PARTIDA
       if (body.action === "join") {
         const matchId = Number(body.match_id);
+
         if (!Number.isSafeInteger(matchId) || matchId <= 0) {
           return res.status(400).json({
             error: "El identificador de la partida no es válido."
           });
         }
+
         const response = await supabaseRequest(
           "rpc/join_match",
           {
@@ -102,22 +209,29 @@ module.exports = async (req, res) => {
             })
           }
         );
+
         const data = await response.json();
+
         if (!response.ok) {
           console.error("Supabase join error:", data);
+
           return res.status(502).json({
             error: "No se pudo completar la solicitud para unirse."
           });
         }
+
         if (!data || data.success !== true) {
           return res.status(400).json({
             error: data?.message || "No se pudo unir a la partida."
           });
         }
+
         return res.status(200).json(data);
       }
+
       // CREAR UNA PARTIDA
       const { name, map, entry_fee } = body;
+
       const allowedMaps = [
         "Mirage",
         "Inferno",
@@ -127,6 +241,7 @@ module.exports = async (req, res) => {
         "Anubis",
         "Overpass"
       ];
+
       if (
         typeof name !== "string" ||
         name.trim().length < 3 ||
@@ -140,6 +255,7 @@ module.exports = async (req, res) => {
           error: "Los datos de la partida no son válidos."
         });
       }
+
       const response = await supabaseRequest(
         "matches",
         {
@@ -157,24 +273,32 @@ module.exports = async (req, res) => {
           })
         }
       );
+
       const data = await response.json();
+
       if (!response.ok) {
         console.error("Supabase error:", data);
+
         return res.status(502).json({
           error: "No se pudo crear la partida."
         });
       }
+
       return res.status(201).json({
         success: true,
         match: data[0]
       });
     }
+
     res.setHeader("Allow", "GET, POST");
+
     return res.status(405).json({
       error: "Método no permitido."
     });
+
   } catch (error) {
     console.error("Matches API error:", error);
+
     return res.status(500).json({
       error: "Error interno al gestionar las partidas."
     });
