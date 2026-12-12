@@ -64,6 +64,7 @@ h1 span { color: var(--red); }
 .btn.change-team { background: #245d80; border: 1px solid #397da7; }
 .btn.start-match { background: #247344; border: 1px solid #36945c; }
 .btn.close-match { background: #8d3030; border: 1px solid #b44747; }
+.btn.invite-match { background: #6547a5; border: 1px solid #8967ce; }
 .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 30px 0; }
 .stat,.panel,.match {
   background: var(--panel);
@@ -109,6 +110,10 @@ h2 { margin: 0; font-size: 22px; }
   color: #80b9ed;
   font-size: 12px;
   margin-top: 10px;
+}
+.match.invited-highlight {
+  border: 2px solid #a58af0;
+  box-shadow: 0 0 20px rgba(137,103,206,.25);
 }
 
 /* Equipos T y CT */
@@ -346,6 +351,64 @@ function closeCreateModal() {
 document.getElementById("createModal").addEventListener("click", function(event) {
   if (event.target === this) closeCreateModal();
 });
+
+// COPIAR ENLACE DE INVITACIÓN
+async function inviteMatch(matchId, button) {
+  const inviteUrl = new URL(window.location.href);
+  inviteUrl.searchParams.set("match", String(matchId));
+  inviteUrl.hash = "partidas";
+
+  const originalText = button.textContent;
+  button.disabled = true;
+
+  try {
+    await navigator.clipboard.writeText(inviteUrl.toString());
+    button.textContent = "¡Enlace copiado!";
+
+    setTimeout(() => {
+      button.textContent = originalText;
+      button.disabled = false;
+    }, 2000);
+
+  } catch (error) {
+    window.prompt("Copiá este enlace para invitar a tus amigos:", inviteUrl.toString());
+    button.textContent = originalText;
+    button.disabled = false;
+  }
+}
+
+// ENCONTRAR LA PARTIDA DEL ENLACE
+function focusInvitedMatch() {
+  const params = new URLSearchParams(window.location.search);
+  const invitedMatchId = params.get("match");
+
+  if (!invitedMatchId || !/^\d+$/.test(invitedMatchId)) {
+    return;
+  }
+
+  const invitedCard = document.getElementById("match-" + invitedMatchId);
+
+  if (invitedCard) {
+    invitedCard.classList.add("invited-highlight");
+
+    invitedCard.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+    const title = invitedCard.querySelector("h3");
+    if (title) {
+      const oldTitle = title.textContent;
+      title.textContent = "★ PARTIDA INVITADA: " + oldTitle;
+    }
+  } else {
+    const container = document.getElementById("matchesList");
+    const notice = document.createElement("p");
+    notice.className = "form-message error";
+    notice.textContent = "No encontramos esa partida. Puede haber sido cerrada o ya no estar disponible.";
+    container.prepend(notice);
+  }
+}
 
 async function loadSteamProfile() {
   const container = document.getElementById("steamProfile");
@@ -629,12 +692,14 @@ async function loadMatches() {
       empty.className = "muted";
       empty.textContent = "Todavía no hay partidas. ¡Puedes crear la primera!";
       container.appendChild(empty);
+      focusInvitedMatch();
       return;
     }
 
     matches.forEach(match => {
       const card = document.createElement("article");
       card.className = "match";
+      card.id = "match-" + match.id;
 
       const players = Array.isArray(match.players) ? match.players : [];
       const aggregateCount = Number(match.match_players?.[0]?.count || 0);
@@ -747,6 +812,17 @@ async function loadMatches() {
 
       controls.appendChild(joinButton);
 
+      // INVITAR AMIGOS: SOLO EN PARTIDAS ABIERTAS
+      if (isOpen && !isFull) {
+        const inviteButton = document.createElement("button");
+        inviteButton.className = "btn invite-match";
+        inviteButton.textContent = "Invitar amigos";
+        inviteButton.addEventListener("click", function() {
+          inviteMatch(match.id, inviteButton);
+        });
+        controls.appendChild(inviteButton);
+      }
+
       // Botón para cambiar de equipo: solo mientras la partida está abierta.
       if (isJoined && isOpen) {
         const targetTeam = myPlayer.team === "T" ? "CT" : "T";
@@ -778,7 +854,7 @@ async function loadMatches() {
 
         startButton.addEventListener("click", function() {
           const confirmed = window.confirm(
-            "¿Seguro que querés iniciar esta partida? Ya no se podrán unir nuevos jugadores."
+            "¿Seguro que querés iniciar esta partida? Se necesitan 10 jugadores."
           );
 
           if (confirmed) {
@@ -839,6 +915,9 @@ async function loadMatches() {
       card.appendChild(joinMessage);
       container.appendChild(card);
     });
+
+    // SI LLEGÓ DESDE UN ENLACE, DESTACAR SU PARTIDA
+    focusInvitedMatch();
 
   } catch (error) {
     container.textContent = "";
