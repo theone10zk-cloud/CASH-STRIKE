@@ -15,10 +15,7 @@
   --white: #f5f7fb;
 }
 * { box-sizing: border-box; }
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 25px;
-}
+html { scroll-behavior: smooth; scroll-padding-top: 25px; }
 body {
   margin: 0;
   background: radial-gradient(circle at 80% 0,#301216 0,transparent 32%),var(--bg);
@@ -34,29 +31,12 @@ header {
   gap: 15px;
   flex-wrap: wrap;
 }
-.logo {
-  font-weight: 900;
-  letter-spacing: 2px;
-  font-size: 22px;
-}
+.logo { font-weight: 900; letter-spacing: 2px; font-size: 22px; }
 .logo span { color: var(--red); }
-nav {
-  display: flex;
-  gap: 18px;
-  font-size: 14px;
-  flex-wrap: wrap;
-}
-nav a {
-  color: var(--muted);
-  text-decoration: none;
-  cursor: pointer;
-}
+nav { display: flex; gap: 18px; font-size: 14px; flex-wrap: wrap; }
+nav a { color: var(--muted); text-decoration: none; cursor: pointer; }
 nav a:hover { color: white; }
-main {
-  max-width: 1100px;
-  margin: 45px auto;
-  padding: 0 20px;
-}
+main { max-width: 1100px; margin: 45px auto; padding: 0 20px; }
 .hero { padding: 34px 0 26px; }
 .tag {
   color: #ff6969;
@@ -65,22 +45,10 @@ main {
   font-size: 12px;
   font-weight: bold;
 }
-h1 {
-  font-size: clamp(36px,6vw,64px);
-  line-height: 1.02;
-  margin: 12px 0;
-}
+h1 { font-size: clamp(36px,6vw,64px); line-height: 1.02; margin: 12px 0; }
 h1 span { color: var(--red); }
-.sub {
-  color: var(--muted);
-  max-width: 650px;
-}
-.actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 24px;
-}
+.sub { color: var(--muted); max-width: 650px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 .btn {
   border: 0;
   border-radius: 7px;
@@ -91,30 +59,17 @@ h1 span { color: var(--red); }
   cursor: pointer;
 }
 .btn:hover { filter: brightness(1.12); }
-.btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
-.btn.secondary {
-  background: #252c3a;
-  border: 1px solid #394254;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
-  margin: 30px 0;
-}
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn.secondary { background: #252c3a; border: 1px solid #394254; }
+.btn.change-team { background: #245d80; border: 1px solid #397da7; }
+.stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 30px 0; }
 .stat,.panel,.match {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
 }
-.stat b {
-  display: block;
-  font-size: 24px;
-}
+.stat b { display: block; font-size: 24px; }
 .stat small,.muted { color: var(--muted); }
 .section-head {
   display: flex;
@@ -123,59 +78,28 @@ h1 span { color: var(--red); }
   gap: 12px;
   margin: 34px 0 14px;
 }
-h2 {
-  margin: 0;
-  font-size: 22px;
-}
-.matches {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 14px;
-}
-.match-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.live {
-  color: #ff6969;
-  font-size: 12px;
-  font-weight: bold;
-}
+h2 { margin: 0; font-size: 22px; }
+.matches { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+.match-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.live { color: #ff6969; font-size: 12px; font-weight: bold; }
 .live.full { color: #ff9a65; }
 .match h3 { margin: 12px 0 4px; }
-.match p {
-  margin: 4px 0;
-  color: var(--muted);
-}
+.match p { margin: 4px 0; color: var(--muted); }
 .match-bottom {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 16px;
 }
-.player-count {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 8px;
-}
-.join-message {
-  font-size: 13px;
-  margin-top: 10px;
-  overflow-wrap: anywhere;
-}
+.player-count { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.join-message { font-size: 13px; margin-top: 10px; overflow-wrap: anywhere; }
 .join-message.success { color: #8fda9b; }
 .join-message.error { color: #ff7777; }
 
 /* Equipos T y CT */
-.roster-title {
-  font-size: 13px;
-  font-weight: bold;
-  margin: 16px 0 9px;
-  color: #dce1eb;
-}
+.roster-title { font-size: 13px; font-weight: bold; margin: 16px 0 9px; color: #dce1eb; }
 .teams-grid {
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
@@ -189,12 +113,8 @@ h2 {
   border-radius: 10px;
   background: #0d111a;
 }
-.team-panel.terrorists {
-  border-top: 3px solid #d69a42;
-}
-.team-panel.counter-terrorists {
-  border-top: 3px solid #5799d8;
-}
+.team-panel.terrorists { border-top: 3px solid #d69a42; }
+.team-panel.counter-terrorists { border-top: 3px solid #5799d8; }
 .team-heading {
   display: flex;
   justify-content: space-between;
@@ -206,16 +126,8 @@ h2 {
 }
 .terrorists .team-heading { color: #e9b766; }
 .counter-terrorists .team-heading { color: #80b9ed; }
-.team-count {
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
-}
-.team-roster {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 7px;
-}
+.team-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.team-roster { display: grid; grid-template-columns: 1fr; gap: 7px; }
 .roster-player {
   display: flex;
   align-items: center;
@@ -234,10 +146,7 @@ h2 {
   background: #252c3a;
   flex-shrink: 0;
 }
-.roster-details {
-  min-width: 0;
-  overflow: hidden;
-}
+.roster-details { min-width: 0; overflow: hidden; }
 .roster-name {
   font-size: 12px;
   font-weight: bold;
@@ -245,69 +154,17 @@ h2 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.roster-you {
-  display: inline-block;
-  color: #8fda9b;
-  font-size: 10px;
-  font-weight: bold;
-  margin-left: 4px;
-}
-.roster-empty {
-  color: #737e91;
-  font-size: 11px;
-  font-weight: normal;
-}
-.roster-empty .roster-avatar {
-  border: 1px dashed #394254;
-  background: #171d29;
-}
-.unassigned-note {
-  color: #d9b77a;
-  font-size: 11px;
-  margin-top: 9px;
-}
-.grid2 {
-  display: grid;
-  grid-template-columns: 1.2fr .8fr;
-  gap: 14px;
-  margin-top: 28px;
-}
-.notice {
-  border-left: 3px solid var(--red);
-  padding: 12px 14px;
-  background: #1c1519;
-  color: #d9c6c9;
-  border-radius: 4px;
-}
-.profile-row {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  margin: 18px 0;
-  overflow-wrap: anywhere;
-}
-.profile-avatar {
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  border: 2px solid var(--red);
-  object-fit: cover;
-  background: #252c3a;
-  flex-shrink: 0;
-}
-.profile-name {
-  font-size: 19px;
-  font-weight: bold;
-}
-.profile-status {
-  color: #8fda9b;
-  font-size: 13px;
-}
-.profile-id {
-  color: var(--muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
+.roster-you { display: inline-block; color: #8fda9b; font-size: 10px; font-weight: bold; margin-left: 4px; }
+.roster-empty { color: #737e91; font-size: 11px; font-weight: normal; }
+.roster-empty .roster-avatar { border: 1px dashed #394254; background: #171d29; }
+.unassigned-note { color: #d9b77a; font-size: 11px; margin-top: 9px; }
+.grid2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 28px; }
+.notice { border-left: 3px solid var(--red); padding: 12px 14px; background: #1c1519; color: #d9c6c9; border-radius: 4px; }
+.profile-row { display: flex; align-items: center; gap: 15px; margin: 18px 0; overflow-wrap: anywhere; }
+.profile-avatar { width: 76px; height: 76px; border-radius: 50%; border: 2px solid var(--red); object-fit: cover; background: #252c3a; flex-shrink: 0; }
+.profile-name { font-size: 19px; font-weight: bold; }
+.profile-status { color: #8fda9b; font-size: 13px; }
+.profile-id { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .modal {
   display: none;
   position: fixed;
@@ -328,27 +185,11 @@ h2 {
   padding: 24px;
   box-shadow: 0 15px 60px rgba(0,0,0,.5);
 }
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-.close-btn {
-  background: transparent;
-  color: white;
-  border: 0;
-  font-size: 25px;
-  cursor: pointer;
-}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.close-btn { background: transparent; color: white; border: 0; font-size: 25px; cursor: pointer; }
 .field { margin-bottom: 16px; }
-.field label {
-  display: block;
-  margin-bottom: 7px;
-  font-weight: bold;
-}
-.field input,
-.field select {
+.field label { display: block; margin-bottom: 7px; font-weight: bold; }
+.field input,.field select {
   width: 100%;
   padding: 12px;
   border-radius: 7px;
@@ -357,47 +198,20 @@ h2 {
   color: white;
   font-size: 15px;
 }
-.field input:focus,
-.field select:focus {
-  outline: 2px solid var(--red);
-}
-.form-help {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 5px;
-}
-.form-message {
-  margin: 12px 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
+.field input:focus,.field select:focus { outline: 2px solid var(--red); }
+.form-help { color: var(--muted); font-size: 12px; margin-top: 5px; }
+.form-message { margin: 12px 0; font-size: 13px; overflow-wrap: anywhere; }
 .form-message.error { color: #ff7777; }
 .form-message.success { color: #8fda9b; }
-footer {
-  border-top: 1px solid var(--line);
-  padding: 25px 20px;
-  text-align: center;
-  color: var(--muted);
-  margin-top: 45px;
-  font-size: 13px;
-}
+footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: center; color: var(--muted); margin-top: 45px; font-size: 13px; }
+
 @media(max-width:700px) {
   header { justify-content: center; }
-  nav {
-    width: 100%;
-    justify-content: center;
-    gap: 15px;
-  }
+  nav { width: 100%; justify-content: center; gap: 15px; }
   .stats { grid-template-columns: 1fr; }
   .matches,.grid2 { grid-template-columns: 1fr; }
-  .section-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .match-bottom {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .section-head { align-items: flex-start; flex-direction: column; }
+  .match-bottom { align-items: flex-start; flex-direction: column; }
 }
 @media(max-width:380px) {
   .teams-grid { grid-template-columns: 1fr; }
@@ -413,47 +227,24 @@ footer {
     <a href="#informacion">Cómo funciona</a>
     <a href="#mi-perfil">Mi perfil</a>
   </nav>
-  <button class="btn secondary" onclick="steam()">
-    Conectar Steam
-  </button>
+  <button class="btn secondary" onclick="steam()">Conectar Steam</button>
 </header>
 
 <main>
 <section class="hero">
   <div class="tag">Counter-Strike 2 · 5 vs 5</div>
-  <h1>
-    JUEGA EN EQUIPO.<br>
-    <span>DEMUESTRA TU NIVEL.</span>
-  </h1>
-  <p class="sub">
-    Encuentra partidas competitivas, forma tu equipo y compite en una experiencia diseñada para jugadores de CS2.
-  </p>
+  <h1>JUEGA EN EQUIPO.<br><span>DEMUESTRA TU NIVEL.</span></h1>
+  <p class="sub">Encuentra partidas competitivas, forma tu equipo y compite en una experiencia diseñada para jugadores de CS2.</p>
   <div class="actions">
-    <button class="btn" onclick="openCreateModal()">
-      Crear partida
-    </button>
-    <button class="btn secondary" onclick="document.getElementById('partidas').scrollIntoView({behavior:'smooth'})">
-      Ver partidas
-    </button>
+    <button class="btn" onclick="openCreateModal()">Crear partida</button>
+    <button class="btn secondary" onclick="document.getElementById('partidas').scrollIntoView({behavior:'smooth'})">Ver partidas</button>
   </div>
 </section>
 
 <div class="stats">
-  <div class="stat">
-    <small>Formato</small>
-    <b>5 vs 5</b>
-    <small>Competitivo</small>
-  </div>
-  <div class="stat">
-    <small>Moneda de demostración</small>
-    <b>USD</b>
-    <small>Saldo ficticio</small>
-  </div>
-  <div class="stat">
-    <small>Estado</small>
-    <b>Demo</b>
-    <small>Versión inicial</small>
-  </div>
+  <div class="stat"><small>Formato</small><b>5 vs 5</b><small>Competitivo</small></div>
+  <div class="stat"><small>Moneda de demostración</small><b>USD</b><small>Saldo ficticio</small></div>
+  <div class="stat"><small>Estado</small><b>Demo</b><small>Versión inicial</small></div>
 </div>
 
 <section id="partidas">
@@ -464,28 +255,19 @@ footer {
       <button class="btn secondary" onclick="loadMatches()">Actualizar</button>
     </div>
   </div>
-  <div class="matches" id="matchesList">
-    <p class="muted">Cargando partidas...</p>
-  </div>
+  <div class="matches" id="matchesList"><p class="muted">Cargando partidas...</p></div>
 </section>
 
 <div class="grid2">
   <section class="panel" id="mi-perfil">
     <h2>Mi perfil</h2>
-    <div id="steamProfile" class="muted">
-      Comprobando conexión con Steam...
-    </div>
+    <div id="steamProfile" class="muted">Comprobando conexión con Steam...</div>
     <p>Saldo ficticio: <b>$10.00 USD</b></p>
-    <button class="btn secondary" onclick="steam()">
-      Vincular cuenta Steam
-    </button>
+    <button class="btn secondary" onclick="steam()">Vincular cuenta Steam</button>
   </section>
-
   <section class="panel" id="informacion">
     <h2>Información</h2>
-    <p class="muted">
-      Cash-Strike está en fase de prototipo. Las partidas y los saldos son simulados.
-    </p>
+    <p class="muted">Cash-Strike está en fase de prototipo. Las partidas y los saldos son simulados.</p>
   </section>
 </div>
 
@@ -500,20 +282,11 @@ footer {
       <h2>Crear partida</h2>
       <button class="close-btn" onclick="closeCreateModal()" aria-label="Cerrar">&times;</button>
     </div>
-
     <form id="createForm">
       <div class="field">
         <label for="matchName">Nombre de la sala</label>
-        <input
-          id="matchName"
-          type="text"
-          placeholder="Ejemplo: Mi partida competitiva"
-          minlength="3"
-          maxlength="40"
-          required
-        >
+        <input id="matchName" type="text" placeholder="Ejemplo: Mi partida competitiva" minlength="3" maxlength="40" required>
       </div>
-
       <div class="field">
         <label for="matchMap">Seleccionar mapa</label>
         <select id="matchMap" required>
@@ -526,44 +299,19 @@ footer {
           <option value="Overpass">Overpass</option>
         </select>
       </div>
-
       <div class="field">
         <label for="entryFee">Entrada de demostración (USD)</label>
-        <input
-          id="entryFee"
-          type="number"
-          min="0"
-          max="100"
-          step="0.01"
-          value="1"
-          required
-        >
-        <div class="form-help">
-          Es un importe ficticio. No se cobra dinero.
-        </div>
+        <input id="entryFee" type="number" min="0" max="100" step="0.01" value="1" required>
+        <div class="form-help">Es un importe ficticio. No se cobra dinero.</div>
       </div>
-
       <div id="createMessage" class="form-message" aria-live="polite"></div>
-
-      <button class="btn" id="createSubmit" type="submit" style="width:100%">
-        Crear sala
-      </button>
-
-      <button
-        class="btn secondary"
-        type="button"
-        onclick="closeCreateModal()"
-        style="width:100%;margin-top:10px"
-      >
-        Cancelar
-      </button>
+      <button class="btn" id="createSubmit" type="submit" style="width:100%">Crear sala</button>
+      <button class="btn secondary" type="button" onclick="closeCreateModal()" style="width:100%;margin-top:10px">Cancelar</button>
     </form>
   </div>
 </div>
 
-<footer>
-  ©️ 2026 CASH-STRIKE · Prototipo de demostración
-</footer>
+<footer>©️ 2026 CASH-STRIKE · Prototipo de demostración</footer>
 
 <script>
 let currentSteamProfile = null;
@@ -583,9 +331,7 @@ function closeCreateModal() {
 }
 
 document.getElementById("createModal").addEventListener("click", function(event) {
-  if (event.target === this) {
-    closeCreateModal();
-  }
+  if (event.target === this) closeCreateModal();
 });
 
 async function loadSteamProfile() {
@@ -614,16 +360,11 @@ async function loadSteamProfile() {
     const avatar = document.createElement("img");
     avatar.className = "profile-avatar";
     avatar.alt = "Avatar de Steam";
-
-    if (
-      typeof data.avatar === "string" &&
-      data.avatar.startsWith("https://")
-    ) {
+    if (typeof data.avatar === "string" && data.avatar.startsWith("https://")) {
       avatar.src = data.avatar;
     }
 
     const details = document.createElement("div");
-
     const name = document.createElement("div");
     name.className = "profile-name";
     name.textContent = data.personaname;
@@ -639,13 +380,11 @@ async function loadSteamProfile() {
     details.appendChild(name);
     details.appendChild(status);
     details.appendChild(id);
-
     row.appendChild(avatar);
     row.appendChild(details);
 
     container.textContent = "";
     container.appendChild(row);
-
   } catch (error) {
     container.textContent = "No se pudo cargar el perfil de Steam.";
   }
@@ -658,11 +397,7 @@ function createRosterPlayer(player, isYou) {
   const avatar = document.createElement("img");
   avatar.className = "roster-avatar";
   avatar.alt = "Avatar de jugador";
-
-  if (
-    typeof player.avatar === "string" &&
-    player.avatar.startsWith("https://")
-  ) {
+  if (typeof player.avatar === "string" && player.avatar.startsWith("https://")) {
     avatar.src = player.avatar;
   }
 
@@ -683,7 +418,6 @@ function createRosterPlayer(player, isYou) {
   details.appendChild(name);
   item.appendChild(avatar);
   item.appendChild(details);
-
   return item;
 }
 
@@ -704,11 +438,10 @@ function createEmptySlot() {
   details.appendChild(name);
   item.appendChild(avatar);
   item.appendChild(details);
-
   return item;
 }
 
-function renderTeam(teamName, teamCode, players, capacity, teamClass) {
+function renderTeam(teamName, players, capacity, teamClass) {
   const panel = document.createElement("div");
   panel.className = "team-panel " + teamClass;
 
@@ -733,19 +466,16 @@ function renderTeam(teamName, teamCode, players, capacity, teamClass) {
       currentSteamProfile &&
       String(player.steamId) === currentSteamProfile.steamId
     );
-
     roster.appendChild(createRosterPlayer(player, isYou));
   });
 
   const emptySlots = Math.max(0, capacity - players.length);
-
   for (let i = 0; i < emptySlots; i++) {
     roster.appendChild(createEmptySlot());
   }
 
   panel.appendChild(heading);
   panel.appendChild(roster);
-
   return panel;
 }
 
@@ -756,24 +486,15 @@ async function joinMatch(matchId, button) {
   try {
     const response = await fetch("/api/matches", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        action: "join",
-        match_id: matchId
-      })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "join", match_id: matchId })
     });
 
     const data = await response.json();
     const result = data.result || data;
 
-    if (!response.ok) {
+    if (!response.ok || !result.success) {
       throw new Error(data.error || result.message || "No se pudo unir a la partida.");
-    }
-
-    if (!result.success) {
-      throw new Error(result.message || "No se pudo unir a la partida.");
     }
 
     joinNotice = {
@@ -782,27 +503,52 @@ async function joinMatch(matchId, button) {
     };
 
     await loadMatches();
-
   } catch (error) {
-    const errorMessage = error.message || "Error al unirse.";
-
-    if (errorMessage.toLowerCase().includes("ya estás unido")) {
-      joinNotice = {
-        matchId: String(matchId),
-        message: "Ya estás unido a esta partida."
-      };
-      await loadMatches();
-      return;
-    }
-
     const card = button.closest(".match");
     const messageElement = card.querySelector(".join-message");
-
     messageElement.className = "join-message error";
-    messageElement.textContent = errorMessage;
-
+    messageElement.textContent = error.message || "Error al unirse.";
     button.disabled = false;
     button.textContent = "Unirse";
+  }
+}
+
+// CAMBIAR ENTRE T Y CT
+async function changeMatchTeam(matchId, team, button) {
+  button.disabled = true;
+  button.textContent = "Cambiando...";
+
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "change_team",
+        match_id: matchId,
+        team: team
+      })
+    });
+
+    const data = await response.json();
+    const result = data.result || data;
+
+    if (!response.ok || !result.success) {
+      throw new Error(data.error || result.message || "No se pudo cambiar de equipo.");
+    }
+
+    joinNotice = {
+      matchId: String(matchId),
+      message: result.message || "¡Ahora estás en el equipo " + team + "!"
+    };
+
+    await loadMatches();
+  } catch (error) {
+    const card = button.closest(".match");
+    const messageElement = card.querySelector(".join-message");
+    messageElement.className = "join-message error";
+    messageElement.textContent = error.message || "No se pudo cambiar de equipo.";
+    button.disabled = false;
+    button.textContent = team === "T" ? "Cambiar a T" : "Cambiar a CT";
   }
 }
 
@@ -822,7 +568,6 @@ async function loadMatches() {
     }
 
     const matches = Array.isArray(data.matches) ? data.matches : [];
-
     container.textContent = "";
     count.textContent = matches.length + " partidas disponibles";
 
@@ -839,11 +584,7 @@ async function loadMatches() {
       card.className = "match";
 
       const players = Array.isArray(match.players) ? match.players : [];
-
-      const aggregateCount = Number(
-        match.match_players?.[0]?.count || 0
-      );
-
+      const aggregateCount = Number(match.match_players?.[0]?.count || 0);
       const currentPlayers = Math.max(players.length, aggregateCount);
       const maxPlayers = Number(match.max_players || 10);
       const teamCapacity = Math.ceil(maxPlayers / 2);
@@ -852,12 +593,11 @@ async function loadMatches() {
       const terroristPlayers = players.filter(player => player.team === "T");
       const counterTerroristPlayers = players.filter(player => player.team === "CT");
 
-      const isJoined = Boolean(
-        currentSteamProfile &&
-        players.some(player =>
-          String(player.steamId) === currentSteamProfile.steamId
-        )
-      );
+      const myPlayer = currentSteamProfile
+        ? players.find(player => String(player.steamId) === currentSteamProfile.steamId)
+        : null;
+
+      const isJoined = Boolean(myPlayer);
 
       const top = document.createElement("div");
       top.className = "match-top";
@@ -880,13 +620,11 @@ async function loadMatches() {
       map.textContent = "Mapa: " + match.map;
 
       const fee = document.createElement("p");
-      fee.textContent = "Entrada demo: $" +
-        Number(match.entry_fee).toFixed(2) + " USD por jugador";
+      fee.textContent = "Entrada demo: $" + Number(match.entry_fee).toFixed(2) + " USD por jugador";
 
       const playerCount = document.createElement("div");
       playerCount.className = "player-count";
-      playerCount.textContent = currentPlayers + "/" +
-        maxPlayers + " jugadores en total";
+      playerCount.textContent = currentPlayers + "/" + maxPlayers + " jugadores en total";
 
       const rosterTitle = document.createElement("div");
       rosterTitle.className = "roster-title";
@@ -896,32 +634,17 @@ async function loadMatches() {
       teams.className = "teams-grid";
 
       teams.appendChild(
-        renderTeam(
-          "TERRORISTAS",
-          "T",
-          terroristPlayers,
-          teamCapacity,
-          "terrorists"
-        )
+        renderTeam("TERRORISTAS", terroristPlayers, teamCapacity, "terrorists")
       );
-
       teams.appendChild(
-        renderTeam(
-          "ANTITERRORISTAS",
-          "CT",
-          counterTerroristPlayers,
-          teamCapacity,
-          "counter-terrorists"
-        )
+        renderTeam("ANTITERRORISTAS", counterTerroristPlayers, teamCapacity, "counter-terrorists")
       );
 
       const unknownPlayers = Math.max(0, currentPlayers - players.length);
-
       if (unknownPlayers > 0) {
         const note = document.createElement("div");
         note.className = "unassigned-note";
-        note.textContent = unknownPlayers +
-          " jugador(es) sin perfil disponible para mostrar su equipo.";
+        note.textContent = unknownPlayers + " jugador(es) sin perfil disponible para mostrar su equipo.";
         teams.appendChild(note);
       }
 
@@ -929,8 +652,7 @@ async function loadMatches() {
       bottom.className = "match-bottom";
 
       const prize = document.createElement("b");
-      prize.textContent = "Pozo demo: $" +
-        (Number(match.entry_fee) * 10).toFixed(2) + " USD";
+      prize.textContent = "Pozo demo: $" + (Number(match.entry_fee) * 10).toFixed(2) + " USD";
 
       const joinButton = document.createElement("button");
       joinButton.className = "btn";
@@ -948,6 +670,32 @@ async function loadMatches() {
         });
       }
 
+      bottom.appendChild(prize);
+      bottom.appendChild(joinButton);
+
+      // Mostrar el botón de cambio solamente al jugador que ya está unido.
+      if (isJoined) {
+        const targetTeam = myPlayer.team === "T" ? "CT" : "T";
+        const targetCount = targetTeam === "T"
+          ? terroristPlayers.length
+          : counterTerroristPlayers.length;
+
+        const changeButton = document.createElement("button");
+        changeButton.className = "btn change-team";
+        changeButton.textContent = targetTeam === "T" ? "Cambiar a T" : "Cambiar a CT";
+
+        if (targetCount >= teamCapacity) {
+          changeButton.disabled = true;
+          changeButton.title = "Ese equipo está completo";
+        } else {
+          changeButton.addEventListener("click", function() {
+            changeMatchTeam(match.id, targetTeam, changeButton);
+          });
+        }
+
+        bottom.appendChild(changeButton);
+      }
+
       const joinMessage = document.createElement("div");
       joinMessage.className = "join-message";
       joinMessage.setAttribute("aria-live", "polite");
@@ -957,9 +705,6 @@ async function loadMatches() {
         joinMessage.textContent = joinNotice.message;
         joinNotice = null;
       }
-
-      bottom.appendChild(prize);
-      bottom.appendChild(joinButton);
 
       card.appendChild(top);
       card.appendChild(title);
@@ -976,11 +721,9 @@ async function loadMatches() {
 
   } catch (error) {
     container.textContent = "";
-
     const message = document.createElement("p");
     message.className = "form-message error";
     message.textContent = error.message || "Error al cargar las partidas.";
-
     container.appendChild(message);
     count.textContent = "Error al cargar";
   }
@@ -1015,9 +758,7 @@ document.getElementById("createForm").addEventListener("submit", async function(
   try {
     const response = await fetch("/api/matches", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: name,
         map: map,
@@ -1033,22 +774,18 @@ document.getElementById("createForm").addEventListener("submit", async function(
 
     message.className = "form-message success";
     message.textContent = "¡Partida creada correctamente!";
-
     document.getElementById("createForm").reset();
 
     await loadMatches();
 
     setTimeout(() => {
       closeCreateModal();
-      document.getElementById("partidas").scrollIntoView({
-        behavior: "smooth"
-      });
+      document.getElementById("partidas").scrollIntoView({ behavior: "smooth" });
     }, 1000);
 
   } catch (error) {
     message.className = "form-message error";
     message.textContent = error.message || "Error al crear la partida.";
-
   } finally {
     button.disabled = false;
     button.textContent = "Crear sala";
@@ -1062,6 +799,5 @@ async function initializePage() {
 
 initializePage();
 </script>
-
 </body>
 </html>
