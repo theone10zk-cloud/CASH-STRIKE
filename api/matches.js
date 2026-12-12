@@ -298,7 +298,7 @@ module.exports = async (req, res) => {
 
         // Comprobar que la partida existe y pertenece al usuario
         const checkResponse = await supabaseRequest(
-          matches?id=eq.${matchId}&select=id,created_by,status
+          "matches?id=eq." + matchId + "&select=id,created_by,status"
         );
 
         const matches = await checkResponse.json();
@@ -335,7 +335,7 @@ module.exports = async (req, res) => {
 
         // Actualizar el estado de forma controlada
         const updateResponse = await supabaseRequest(
-          matches?id=eq.${matchId}&created_by=eq.${steamId}&status=eq.${currentStatus},
+          "matches?id=eq." + matchId + "&created_by=eq." + steamId + "&status=eq." + currentStatus,
           {
             method: "PATCH",
             headers: {
