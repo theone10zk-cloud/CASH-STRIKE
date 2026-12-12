@@ -118,7 +118,6 @@ async function getSteamPlayers(steamIds) {
   }
 }
 
-// COMPROBAR QUE EL JUGADOR PERTENECE A LA PARTIDA
 async function isMatchPlayer(matchId, steamId) {
   const response = await supabaseRequest(
     "match_players?match_id=eq." + matchId +
@@ -135,8 +134,110 @@ async function isMatchPlayer(matchId, steamId) {
   return Array.isArray(data) && data.length > 0;
 }
 
+// NOTIFICAR A LOS DEMÁS JUGADORES DE UNA SALA
+async function notifyMatchPlayers(matchId, actorSteamId) {
+  try {
+    const playersResponse = await supabaseRequest(
+      "match_players?match_id=eq." + matchId +
+      "&steam_id=neq." + actorSteamId +
+      "&select=steam_id"
+    );
+
+    const players = await playersResponse.json();
+
+    if (!playersResponse.ok) {
+      console.error("Notification recipients error:", players);
+      return;
+    }
+
+    if (!Array.isArray(players) || players.length === 0) {
+      return;
+    }
+
+    const notifications = players.map(player => ({
+      recipient_steam_id: player.steam_id,
+      match_id: matchId,
+      actor_steam_id: actorSteamId,
+      message: "Un jugador se unió a tu partida."
+    }));
+
+    const insertResponse = await supabaseRequest(
+      "match_notifications",
+      {
+        method: "POST",
+        headers: {
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(notifications)
+      }
+    );
+
+    if (!insertResponse.ok) {
+      const error = await insertResponse.text();
+      console.error("Notification insert error:", error);
+    }
+  } catch (error) {
+    console.error("Notification error:", error);
+  }
+}
+
 module.exports = async (req, res) => {
   try {
+
+    // NOTIFICACIONES: CONSULTAR
+    if (
+      req.method === "GET" &&
+      req.query?.action === "notifications"
+    ) {
+      const steamId = getSteamSession(req);
+
+      if (!steamId) {
+        return res.status(401).json({
+          error: "Debes iniciar sesión con Steam."
+        });
+      }
+
+      const response = await supabaseRequest(
+        "match_notifications?recipient_steam_id=eq." + steamId +
+        "&select=id,match_id,actor_steam_id,message,read_at,created_at" +
+        "&order=created_at.desc&limit=50"
+      );
+
+      const notifications = await response.json();
+
+      if (!response.ok) {
+        console.error("Notifications read error:", notifications);
+
+        return res.status(502).json({
+          error: "No se pudieron cargar las notificaciones."
+        });
+      }
+
+      const steamIds = [
+        ...new Set(
+          notifications.map(item => item.actor_steam_id)
+        )
+      ];
+
+      const profiles = await getSteamPlayers(steamIds);
+
+      const result = notifications.map(item => ({
+        ...item,
+        player: profiles[item.actor_steam_id] || {
+          steamId: item.actor_steam_id,
+          name: "Jugador Steam",
+          avatar: "",
+          profileUrl: ""
+        }
+      }));
+
+      return res.status(200).json({
+        success: true,
+        notifications: result,
+        unread: result.filter(item => !item.read_at).length
+      });
+    }
+
     // CHAT: CARGAR MENSAJES
     if (
       req.method === "GET" &&
@@ -283,6 +384,38 @@ module.exports = async (req, res) => {
 
       const body = req.body || {};
 
+      // NOTIFICACIONES: MARCAR COMO LEÍDAS
+      if (body.action === "notifications_read") {
+        const response = await supabaseRequest(
+          "match_notifications?recipient_steam_id=eq." + steamId +
+          "&read_at=is.null",
+          {
+            method: "PATCH",
+            headers: {
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              read_at: new Date().toISOString()
+            })
+          }
+        );
+
+        const updated = await response.json();
+
+        if (!response.ok) {
+          console.error("Notifications update error:", updated);
+
+          return res.status(502).json({
+            error: "No se pudieron marcar las notificaciones."
+          });
+        }
+
+        return res.status(200).json({
+          success: true,
+          updated: updated.length
+        });
+      }
+
       // CHAT: ENVIAR MENSAJE
       if (body.action === "chat_send") {
         const matchId = Number(body.match_id);
@@ -406,6 +539,9 @@ module.exports = async (req, res) => {
             error: data?.message || "No se pudo unir a la partida."
           });
         }
+
+        // AVISAR A LOS JUGADORES QUE YA ESTABAN EN LA SALA
+        await notifyMatchPlayers(matchId, steamId);
 
         return res.status(200).json(data);
       }
