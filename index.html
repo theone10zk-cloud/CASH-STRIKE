@@ -176,6 +176,105 @@ h2 { margin: 0; font-size: 22px; }
 .roster-empty { color: #737e91; font-size: 11px; font-weight: normal; }
 .roster-empty .roster-avatar { border: 1px dashed #394254; background: #171d29; }
 .unassigned-note { color: #d9b77a; font-size: 11px; margin-top: 9px; }
+
+/* CHAT DE PARTIDA */
+.chat-panel {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0d111a;
+}
+.chat-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.chat-heading strong { font-size: 14px; }
+.chat-heading span { color: var(--muted); font-size: 11px; }
+.chat-messages {
+  height: 230px;
+  overflow-y: auto;
+  padding: 10px;
+  background: #090d14;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chat-empty {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  margin: auto;
+}
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+.chat-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #252c3a;
+  flex-shrink: 0;
+}
+.chat-message-content { min-width: 0; flex: 1; }
+.chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+.chat-author {
+  color: #e5e9f1;
+  font-size: 12px;
+  font-weight: bold;
+}
+.chat-time { color: #737e91; font-size: 10px; }
+.chat-text {
+  color: #d0d6e1;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  min-height: 42px;
+  max-height: 100px;
+  padding: 10px;
+  border-radius: 7px;
+  border: 1px solid #394254;
+  background: #090b10;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+}
+.chat-input:focus { outline: 2px solid var(--red); }
+.chat-send { padding: 10px 14px; }
+.chat-status {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 7px;
+  min-height: 16px;
+}
+.chat-status.error { color: #ff7777; }
+.chat-status.success { color: #8fda9b; }
+
 .grid2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 28px; }
 .notice { border-left: 3px solid var(--red); padding: 12px 14px; background: #1c1519; color: #d9c6c9; border-radius: 4px; }
 .profile-row { display: flex; align-items: center; gap: 15px; margin: 18px 0; overflow-wrap: anywhere; }
@@ -230,6 +329,10 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
   .matches,.grid2 { grid-template-columns: 1fr; }
   .section-head { align-items: flex-start; flex-direction: column; }
   .match-bottom { align-items: flex-start; flex-direction: column; }
+}
+@media(max-width:430px) {
+  .chat-input-row { flex-direction: column; }
+  .chat-send { width: 100%; }
 }
 @media(max-width:380px) {
   .teams-grid { grid-template-columns: 1fr; }
@@ -334,6 +437,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
 <script>
 let currentSteamProfile = null;
 let joinNotice = null;
+let chatIntervals = [];
 
 function steam() {
   window.location.href = "/api/steam/login";
@@ -397,9 +501,8 @@ function focusInvitedMatch() {
     });
 
     const title = invitedCard.querySelector("h3");
-    if (title) {
-      const oldTitle = title.textContent;
-      title.textContent = "★ PARTIDA INVITADA: " + oldTitle;
+    if (title && !title.textContent.startsWith("★ PARTIDA INVITADA:")) {
+      title.textContent = "★ PARTIDA INVITADA: " + title.textContent;
     }
   } else {
     const container = document.getElementById("matchesList");
@@ -555,6 +658,243 @@ function renderTeam(teamName, players, capacity, teamClass) {
   return panel;
 }
 
+// CREAR UN MENSAJE DE CHAT DE FORMA SEGURA
+function createChatMessage(message) {
+  const item = document.createElement("div");
+  item.className = "chat-message";
+
+  const avatar = document.createElement("img");
+  avatar.className = "chat-avatar";
+  avatar.alt = "Avatar de Steam";
+
+  const avatarUrl = message.player && message.player.avatar;
+  if (typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
+    avatar.src = avatarUrl;
+  }
+
+  const content = document.createElement("div");
+  content.className = "chat-message-content";
+
+  const meta = document.createElement("div");
+  meta.className = "chat-meta";
+
+  const author = document.createElement("span");
+  author.className = "chat-author";
+  author.textContent =
+    (message.player && message.player.name) || "Jugador Steam";
+
+  const time = document.createElement("span");
+  time.className = "chat-time";
+
+  if (message.created_at) {
+    const date = new Date(message.created_at);
+    if (!Number.isNaN(date.getTime())) {
+      time.textContent = date.toLocaleTimeString("es-AR", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+  }
+
+  const text = document.createElement("div");
+  text.className = "chat-text";
+  text.textContent = message.message || "";
+
+  meta.appendChild(author);
+  meta.appendChild(time);
+  content.appendChild(meta);
+  content.appendChild(text);
+  item.appendChild(avatar);
+  item.appendChild(content);
+
+  return item;
+}
+
+// CARGAR LOS MENSAJES DE UNA SALA
+async function loadChat(matchId, messagesContainer, statusElement) {
+  if (!messagesContainer.isConnected) return;
+
+  try {
+    const response = await fetch(
+      "/api/matches?action=chat&match_id=" + encodeURIComponent(matchId),
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || data.message || "No se pudo cargar el chat.");
+    }
+
+    const messages = Array.isArray(data.messages) ? data.messages : [];
+    const wasNearBottom =
+      messagesContainer.scrollHeight -
+      messagesContainer.scrollTop -
+      messagesContainer.clientHeight < 80;
+
+    messagesContainer.textContent = "";
+
+    if (messages.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "chat-empty";
+      empty.textContent = "Todavía no hay mensajes. ¡Saludá al equipo!";
+      messagesContainer.appendChild(empty);
+    } else {
+      messages.forEach(message => {
+        messagesContainer.appendChild(createChatMessage(message));
+      });
+    }
+
+    if (wasNearBottom || messagesContainer.scrollTop === 0) {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    if (statusElement && statusElement.textContent === "Cargando mensajes...") {
+      statusElement.textContent = "Chat actualizado automáticamente.";
+    }
+
+  } catch (error) {
+    if (statusElement) {
+      statusElement.className = "chat-status error";
+      statusElement.textContent = error.message || "Error al cargar el chat.";
+    }
+  }
+}
+
+// ENVIAR UN MENSAJE
+async function sendChatMessage(matchId, input, sendButton, statusElement, messagesContainer) {
+  const message = input.value.trim();
+
+  if (!message) {
+    statusElement.className = "chat-status error";
+    statusElement.textContent = "Escribí un mensaje antes de enviarlo.";
+    return;
+  }
+
+  if (message.length > 500) {
+    statusElement.className = "chat-status error";
+    statusElement.textContent = "El mensaje no puede superar los 500 caracteres.";
+    return;
+  }
+
+  sendButton.disabled = true;
+  sendButton.textContent = "Enviando...";
+  statusElement.className = "chat-status";
+  statusElement.textContent = "Enviando mensaje...";
+
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "chat_send",
+        match_id: matchId,
+        message: message
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || data.message || "No se pudo enviar el mensaje.");
+    }
+
+    input.value = "";
+    statusElement.className = "chat-status success";
+    statusElement.textContent = "Mensaje enviado.";
+
+    await loadChat(matchId, messagesContainer, statusElement);
+
+  } catch (error) {
+    statusElement.className = "chat-status error";
+    statusElement.textContent = error.message || "Error al enviar el mensaje.";
+  } finally {
+    sendButton.disabled = false;
+    sendButton.textContent = "Enviar";
+    input.focus();
+  }
+}
+
+// CONSTRUIR EL PANEL DE CHAT
+function createChatPanel(matchId) {
+  const panel = document.createElement("section");
+  panel.className = "chat-panel";
+
+  const heading = document.createElement("div");
+  heading.className = "chat-heading";
+
+  const title = document.createElement("strong");
+  title.textContent = "💬 Chat de la partida";
+
+  const subtitle = document.createElement("span");
+  subtitle.textContent = "Solo jugadores unidos";
+
+  heading.appendChild(title);
+  heading.appendChild(subtitle);
+
+  const messages = document.createElement("div");
+  messages.className = "chat-messages";
+  messages.setAttribute("aria-live", "polite");
+
+  const loading = document.createElement("div");
+  loading.className = "chat-empty";
+  loading.textContent = "Cargando mensajes...";
+  messages.appendChild(loading);
+
+  const form = document.createElement("form");
+  form.className = "chat-input-row";
+
+  const input = document.createElement("textarea");
+  input.className = "chat-input";
+  input.placeholder = "Escribí un mensaje para tu equipo...";
+  input.maxLength = 500;
+  input.rows = 1;
+  input.setAttribute("aria-label", "Escribir mensaje");
+
+  const sendButton = document.createElement("button");
+  sendButton.className = "btn chat-send";
+  sendButton.type = "submit";
+  sendButton.textContent = "Enviar";
+
+  const status = document.createElement("div");
+  status.className = "chat-status";
+  status.textContent = "Cargando mensajes...";
+
+  form.appendChild(input);
+  form.appendChild(sendButton);
+
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    sendChatMessage(matchId, input, sendButton, status, messages);
+  });
+
+  input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  panel.appendChild(heading);
+  panel.appendChild(messages);
+  panel.appendChild(form);
+  panel.appendChild(status);
+
+  loadChat(matchId, messages, status);
+
+  const interval = setInterval(() => {
+    if (!panel.isConnected) {
+      clearInterval(interval);
+      return;
+    }
+    loadChat(matchId, messages, status);
+  }, 5000);
+
+  chatIntervals.push(interval);
+
+  return panel;
+}
+
 async function joinMatch(matchId, button) {
   button.disabled = true;
   button.textContent = "Uniéndote...";
@@ -669,6 +1009,10 @@ async function manageMatch(matchId, action, button) {
 }
 
 async function loadMatches() {
+  // Evitar que se acumulen temporizadores al volver a dibujar las salas.
+  chatIntervals.forEach(interval => clearInterval(interval));
+  chatIntervals = [];
+
   const container = document.getElementById("matchesList");
   const count = document.getElementById("matchCount");
 
@@ -823,7 +1167,7 @@ async function loadMatches() {
         controls.appendChild(inviteButton);
       }
 
-      // Botón para cambiar de equipo: solo mientras la partida está abierta.
+      // CAMBIAR DE EQUIPO: SOLO MIENTRAS LA PARTIDA ESTÁ ABIERTA
       if (isJoined && isOpen) {
         const targetTeam = myPlayer.team === "T" ? "CT" : "T";
         const targetCount = targetTeam === "T"
@@ -846,7 +1190,7 @@ async function loadMatches() {
         controls.appendChild(changeButton);
       }
 
-      // Controles exclusivos del creador.
+      // CONTROLES EXCLUSIVOS DEL CREADOR
       if (isCreator && isOpen) {
         const startButton = document.createElement("button");
         startButton.className = "btn start-match";
@@ -913,6 +1257,12 @@ async function loadMatches() {
       }
 
       card.appendChild(joinMessage);
+
+      // EL CHAT SOLO SE MUESTRA A LOS JUGADORES UNIDOS
+      if (isJoined) {
+        card.appendChild(createChatPanel(match.id));
+      }
+
       container.appendChild(card);
     });
 
