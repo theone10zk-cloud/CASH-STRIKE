@@ -118,8 +118,92 @@ async function getSteamPlayers(steamIds) {
   }
 }
 
+// COMPROBAR QUE EL JUGADOR PERTENECE A LA PARTIDA
+async function isMatchPlayer(matchId, steamId) {
+  const response = await supabaseRequest(
+    "match_players?match_id=eq." + matchId +
+    "&steam_id=eq." + steamId +
+    "&select=steam_id"
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error("No se pudo comprobar la participación del jugador.");
+  }
+
+  return Array.isArray(data) && data.length > 0;
+}
+
 module.exports = async (req, res) => {
   try {
+    // CHAT: CARGAR MENSAJES
+    if (
+      req.method === "GET" &&
+      req.query?.action === "chat"
+    ) {
+      const steamId = getSteamSession(req);
+
+      if (!steamId) {
+        return res.status(401).json({
+          error: "Debes iniciar sesión con Steam."
+        });
+      }
+
+      const matchId = Number(req.query.match_id);
+
+      if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+        return res.status(400).json({
+          error: "El identificador de la partida no es válido."
+        });
+      }
+
+      const belongs = await isMatchPlayer(matchId, steamId);
+
+      if (!belongs) {
+        return res.status(403).json({
+          error: "Solo los jugadores de esta sala pueden ver el chat."
+        });
+      }
+
+      const response = await supabaseRequest(
+        "match_messages?match_id=eq." + matchId +
+        "&select=id,steam_id,message,created_at" +
+        "&order=created_at.asc&limit=100"
+      );
+
+      const messages = await response.json();
+
+      if (!response.ok) {
+        console.error("Supabase chat read error:", messages);
+
+        return res.status(502).json({
+          error: "No se pudieron cargar los mensajes."
+        });
+      }
+
+      const steamIds = [
+        ...new Set(messages.map(message => message.steam_id))
+      ];
+
+      const profiles = await getSteamPlayers(steamIds);
+
+      const result = messages.map(message => ({
+        ...message,
+        player: profiles[message.steam_id] || {
+          steamId: message.steam_id,
+          name: "Jugador Steam",
+          avatar: "",
+          profileUrl: ""
+        }
+      }));
+
+      return res.status(200).json({
+        success: true,
+        messages: result
+      });
+    }
+
     // CARGAR PARTIDAS ABIERTAS Y EN CURSO
     if (req.method === "GET") {
       const response = await supabaseRequest(
@@ -198,6 +282,96 @@ module.exports = async (req, res) => {
       }
 
       const body = req.body || {};
+
+      // CHAT: ENVIAR MENSAJE
+      if (body.action === "chat_send") {
+        const matchId = Number(body.match_id);
+        const message =
+          typeof body.message === "string"
+            ? body.message.trim()
+            : "";
+
+        if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+          return res.status(400).json({
+            error: "El identificador de la partida no es válido."
+          });
+        }
+
+        if (!message || message.length > 500) {
+          return res.status(400).json({
+            error: "El mensaje debe tener entre 1 y 500 caracteres."
+          });
+        }
+
+        const belongs = await isMatchPlayer(matchId, steamId);
+
+        if (!belongs) {
+          return res.status(403).json({
+            error: "Solo los jugadores de esta sala pueden escribir."
+          });
+        }
+
+        const matchResponse = await supabaseRequest(
+          "matches?id=eq." + matchId + "&select=id,status"
+        );
+
+        const matchData = await matchResponse.json();
+
+        if (!matchResponse.ok) {
+          return res.status(502).json({
+            error: "No se pudo comprobar el estado de la partida."
+          });
+        }
+
+        if (
+          !matchData.length ||
+          !["open", "in_progress"].includes(matchData[0].status)
+        ) {
+          return res.status(400).json({
+            error: "Esta partida ya no está disponible para chatear."
+          });
+        }
+
+        const insertResponse = await supabaseRequest(
+          "match_messages",
+          {
+            method: "POST",
+            headers: {
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              match_id: matchId,
+              steam_id: steamId,
+              message
+            })
+          }
+        );
+
+        const inserted = await insertResponse.json();
+
+        if (!insertResponse.ok) {
+          console.error("Supabase chat insert error:", inserted);
+
+          return res.status(502).json({
+            error: "No se pudo enviar el mensaje."
+          });
+        }
+
+        const profiles = await getSteamPlayers([steamId]);
+
+        return res.status(201).json({
+          success: true,
+          message: {
+            ...inserted[0],
+            player: profiles[steamId] || {
+              steamId,
+              name: "Jugador Steam",
+              avatar: "",
+              profileUrl: ""
+            }
+          }
+        });
+      }
 
       // UNIRSE A UNA PARTIDA
       if (body.action === "join") {
@@ -279,7 +453,7 @@ module.exports = async (req, res) => {
         return res.status(200).json(data);
       }
 
-      // INICIAR PARTIDA: EXIGE 10 JUGADORES
+      // INICIAR PARTIDA
       if (body.action === "start_match") {
         const matchId = Number(body.match_id);
 
