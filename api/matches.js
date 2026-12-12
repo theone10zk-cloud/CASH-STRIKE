@@ -75,7 +75,6 @@ async function supabaseRequest(path, options = {}) {
   );
 }
 
-// Obtener los perfiles públicos de Steam
 async function getSteamPlayers(steamIds) {
   const apiKey = process.env.STEAM_API_KEY;
 
@@ -101,7 +100,6 @@ async function getSteamPlayers(steamIds) {
 
     const data = await response.json();
     const players = data.response?.players || [];
-
     const result = {};
 
     players.forEach(player => {
@@ -122,10 +120,10 @@ async function getSteamPlayers(steamIds) {
 
 module.exports = async (req, res) => {
   try {
-    // CARGAR PARTIDAS Y PARTICIPANTES
+    // CARGAR PARTIDAS ABIERTAS Y EN CURSO
     if (req.method === "GET") {
       const response = await supabaseRequest(
-        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(steam_id,team)&status=eq.open&order=created_at.desc"
+        "matches?select=id,name,map,entry_fee,max_players,status,created_by,created_at,match_players(steam_id,team)&status=in.(open,in_progress)&order=created_at.desc"
       );
 
       const data = await response.json();
@@ -186,9 +184,7 @@ module.exports = async (req, res) => {
         };
       });
 
-      return res.status(200).json({
-        matches
-      });
+      return res.status(200).json({ matches });
     }
 
     // ACCIONES POST
@@ -213,16 +209,13 @@ module.exports = async (req, res) => {
           });
         }
 
-        const response = await supabaseRequest(
-          "rpc/join_match",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              p_match_id: matchId,
-              p_steam_id: steamId
-            })
-          }
-        );
+        const response = await supabaseRequest("rpc/join_match", {
+          method: "POST",
+          body: JSON.stringify({
+            p_match_id: matchId,
+            p_steam_id: steamId
+          })
+        });
 
         const data = await response.json();
 
@@ -258,17 +251,14 @@ module.exports = async (req, res) => {
           });
         }
 
-        const response = await supabaseRequest(
-          "rpc/change_match_team",
-          {
-            method: "POST",
-            body: JSON.stringify({
-              p_match_id: matchId,
-              p_steam_id: steamId,
-              p_team: team
-            })
-          }
-        );
+        const response = await supabaseRequest("rpc/change_match_team", {
+          method: "POST",
+          body: JSON.stringify({
+            p_match_id: matchId,
+            p_steam_id: steamId,
+            p_team: team
+          })
+        });
 
         const data = await response.json();
 
@@ -287,6 +277,99 @@ module.exports = async (req, res) => {
         }
 
         return res.status(200).json(data);
+      }
+
+      // INICIAR O CERRAR PARTIDA
+      if (
+        body.action === "start_match" ||
+        body.action === "close_match"
+      ) {
+        const matchId = Number(body.match_id);
+
+        if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+          return res.status(400).json({
+            error: "El identificador de la partida no es válido."
+          });
+        }
+
+        const isStarting = body.action === "start_match";
+        const currentStatus = isStarting ? "open" : "in_progress";
+        const newStatus = isStarting ? "in_progress" : "finished";
+
+        // Comprobar que la partida existe y pertenece al usuario
+        const checkResponse = await supabaseRequest(
+          matches?id=eq.${matchId}&select=id,created_by,status
+        );
+
+        const matches = await checkResponse.json();
+
+        if (!checkResponse.ok) {
+          console.error("Supabase match check error:", matches);
+
+          return res.status(502).json({
+            error: "No se pudo comprobar la partida."
+          });
+        }
+
+        if (!matches || matches.length === 0) {
+          return res.status(404).json({
+            error: "La partida no existe."
+          });
+        }
+
+        const match = matches[0];
+
+        if (match.created_by !== steamId) {
+          return res.status(403).json({
+            error: "Solo el creador puede gestionar esta partida."
+          });
+        }
+
+        if (match.status !== currentStatus) {
+          return res.status(400).json({
+            error: isStarting
+              ? "Esta partida ya no está disponible para iniciar."
+              : "Esta partida no está en curso."
+          });
+        }
+
+        // Actualizar el estado de forma controlada
+        const updateResponse = await supabaseRequest(
+          matches?id=eq.${matchId}&created_by=eq.${steamId}&status=eq.${currentStatus},
+          {
+            method: "PATCH",
+            headers: {
+              Prefer: "return=representation"
+            },
+            body: JSON.stringify({
+              status: newStatus
+            })
+          }
+        );
+
+        const updated = await updateResponse.json();
+
+        if (!updateResponse.ok) {
+          console.error("Supabase status update error:", updated);
+
+          return res.status(502).json({
+            error: "No se pudo actualizar el estado de la partida."
+          });
+        }
+
+        if (!updated || updated.length === 0) {
+          return res.status(409).json({
+            error: "La partida cambió de estado. Actualizá la página."
+          });
+        }
+
+        return res.status(200).json({
+          success: true,
+          status: newStatus,
+          message: isStarting
+            ? "¡La partida comenzó correctamente!"
+            : "¡La partida se cerró correctamente!"
+        });
       }
 
       // CREAR UNA PARTIDA
@@ -316,23 +399,20 @@ module.exports = async (req, res) => {
         });
       }
 
-      const response = await supabaseRequest(
-        "matches",
-        {
-          method: "POST",
-          headers: {
-            Prefer: "return=representation"
-          },
-          body: JSON.stringify({
-            name: name.trim(),
-            map,
-            entry_fee,
-            max_players: 10,
-            status: "open",
-            created_by: steamId
-          })
-        }
-      );
+      const response = await supabaseRequest("matches", {
+        method: "POST",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          map,
+          entry_fee,
+          max_players: 10,
+          status: "open",
+          created_by: steamId
+        })
+      });
 
       const data = await response.json();
 
