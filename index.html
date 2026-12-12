@@ -116,7 +116,7 @@ h2 { margin: 0; font-size: 22px; }
   box-shadow: 0 0 20px rgba(137,103,206,.25);
 }
 
-/* Equipos T y CT */
+/* EQUIPOS T Y CT */
 .roster-title { font-size: 13px; font-weight: bold; margin: 16px 0 9px; color: #dce1eb; }
 .teams-grid {
   display: grid;
@@ -275,6 +275,135 @@ h2 { margin: 0; font-size: 22px; }
 .chat-status.error { color: #ff7777; }
 .chat-status.success { color: #8fda9b; }
 
+/* NOTIFICACIONES */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.notification-area {
+  position: relative;
+}
+.notification-bell {
+  position: relative;
+  min-width: 46px;
+  min-height: 42px;
+  padding: 8px 12px;
+  font-size: 19px;
+}
+.notification-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 20px;
+  background: #ef3434;
+  color: white;
+  border: 2px solid var(--bg);
+  font-size: 10px;
+  font-weight: bold;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.notification-badge.visible {
+  display: flex;
+}
+.notification-panel {
+  display: none;
+  position: absolute;
+  z-index: 1100;
+  top: calc(100% + 12px);
+  right: 0;
+  width: min(360px, calc(100vw - 30px));
+  max-height: 430px;
+  overflow-y: auto;
+  background: #131722;
+  border: 1px solid #394254;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.55);
+}
+.notification-panel.open {
+  display: block;
+}
+.notification-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  background: #171d29;
+  border-bottom: 1px solid var(--line);
+}
+.notification-header strong {
+  font-size: 14px;
+}
+.notification-read {
+  border: 0;
+  background: transparent;
+  color: #80b9ed;
+  font-size: 11px;
+  cursor: pointer;
+}
+.notification-read:hover {
+  color: white;
+}
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background .15s;
+}
+.notification-item:hover {
+  background: #202838;
+}
+.notification-item.unread {
+  background: rgba(239,52,52,.07);
+}
+.notification-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #252c3a;
+  flex-shrink: 0;
+}
+.notification-content {
+  flex: 1;
+  min-width: 0;
+}
+.notification-message {
+  color: #e5e9f1;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.notification-time {
+  color: #737e91;
+  font-size: 10px;
+  margin-top: 4px;
+}
+.notification-empty {
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+.notification-status {
+  padding: 8px 14px;
+  color: var(--muted);
+  font-size: 11px;
+  border-top: 1px solid var(--line);
+}
+
 .grid2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 28px; }
 .notice { border-left: 3px solid var(--red); padding: 12px 14px; background: #1c1519; color: #d9c6c9; border-radius: 4px; }
 .profile-row { display: flex; align-items: center; gap: 15px; margin: 18px 0; overflow-wrap: anywhere; }
@@ -325,6 +454,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
 @media(max-width:700px) {
   header { justify-content: center; }
   nav { width: 100%; justify-content: center; gap: 15px; }
+  .header-actions { width: 100%; justify-content: center; }
   .stats { grid-template-columns: 1fr; }
   .matches,.grid2 { grid-template-columns: 1fr; }
   .section-head { align-items: flex-start; flex-direction: column; }
@@ -348,7 +478,33 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
     <a href="#informacion">Cómo funciona</a>
     <a href="#mi-perfil">Mi perfil</a>
   </nav>
-  <button class="btn secondary" onclick="steam()">Conectar Steam</button>
+
+  <div class="header-actions">
+    <div class="notification-area">
+      <button class="btn secondary notification-bell"
+        id="notificationBell"
+        onclick="toggleNotifications()"
+        aria-label="Notificaciones"
+        title="Notificaciones">
+        🔔
+        <span class="notification-badge" id="notificationBadge">0</span>
+      </button>
+
+      <div class="notification-panel" id="notificationPanel">
+        <div class="notification-header">
+          <strong>Notificaciones</strong>
+          <button class="notification-read" onclick="markNotificationsRead()">
+            Marcar leídas
+          </button>
+        </div>
+        <div id="notificationList">
+          <div class="notification-empty">Cargando...</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn secondary" onclick="steam()">Conectar Steam</button>
+  </div>
 </header>
 
 <main>
@@ -439,10 +595,16 @@ let currentSteamProfile = null;
 let joinNotice = null;
 let chatIntervals = [];
 
+let notificationInterval = null;
+let notificationLoading = false;
+let notificationData = [];
+
+// STEAM
 function steam() {
   window.location.href = "/api/steam/login";
 }
 
+// MODAL DE CREACIÓN
 function openCreateModal() {
   document.getElementById("createModal").classList.add("open");
   document.getElementById("createMessage").textContent = "";
@@ -454,6 +616,228 @@ function closeCreateModal() {
 
 document.getElementById("createModal").addEventListener("click", function(event) {
   if (event.target === this) closeCreateModal();
+});
+
+// NOTIFICACIONES: ABRIR Y CERRAR
+function toggleNotifications() {
+  const panel = document.getElementById("notificationPanel");
+  panel.classList.toggle("open");
+
+  if (panel.classList.contains("open")) {
+    loadNotifications();
+  }
+}
+
+// FORMATEAR FECHA DE NOTIFICACIÓN
+function notificationTime(dateValue) {
+  if (!dateValue) return "";
+
+  const date = new Date(dateValue);
+
+  if (Number.isNaN(date.getTime())) return "";
+
+  return date.toLocaleString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+// CREAR UNA NOTIFICACIÓN EN PANTALLA
+function createNotificationItem(notification) {
+  const item = document.createElement("div");
+  item.className = "notification-item";
+
+  if (!notification.read_at) {
+    item.classList.add("unread");
+  }
+
+  const avatar = document.createElement("img");
+  avatar.className = "notification-avatar";
+  avatar.alt = "Avatar de Steam";
+
+  const actor =
+    notification.actor ||
+    notification.player ||
+    notification.profile ||
+    notification.actorProfile ||
+    {};
+
+  const avatarUrl =
+    actor.avatar ||
+    actor.avatarfull ||
+    notification.actor_avatar ||
+    "";
+
+  if (typeof avatarUrl === "string" && avatarUrl.startsWith("https://")) {
+    avatar.src = avatarUrl;
+  }
+
+  const content = document.createElement("div");
+  content.className = "notification-content";
+
+  const message = document.createElement("div");
+  message.className = "notification-message";
+
+  const actorName =
+    actor.name ||
+    actor.personaname ||
+    notification.actor_name ||
+    "Un jugador";
+
+  message.textContent =
+    actorName + ": " +
+    (notification.message || "Hay una novedad en tu partida.");
+
+  const time = document.createElement("div");
+  time.className = "notification-time";
+  time.textContent = notificationTime(notification.created_at);
+
+  content.appendChild(message);
+  content.appendChild(time);
+
+  item.appendChild(avatar);
+  item.appendChild(content);
+
+  item.addEventListener("click", function() {
+    if (notification.match_id) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("match", String(notification.match_id));
+      url.hash = "partidas";
+      window.location.href = url.toString();
+    }
+  });
+
+  return item;
+}
+
+// CARGAR NOTIFICACIONES DEL USUARIO
+async function loadNotifications() {
+  if (!currentSteamProfile || notificationLoading) return;
+
+  notificationLoading = true;
+
+  const list = document.getElementById("notificationList");
+  const badge = document.getElementById("notificationBadge");
+
+  try {
+    const response = await fetch(
+      "/api/matches?action=notifications",
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || data.message || "No se pudieron cargar las notificaciones.");
+    }
+
+    notificationData = Array.isArray(data.notifications)
+      ? data.notifications
+      : [];
+
+    const unreadCount = Number(
+      data.unread !== undefined
+        ? data.unread
+        : notificationData.filter(item => !item.read_at).length
+    );
+
+    badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+    badge.classList.toggle("visible", unreadCount > 0);
+
+    list.textContent = "";
+
+    if (notificationData.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "notification-empty";
+      empty.textContent = "Todavía no tenés notificaciones.";
+      list.appendChild(empty);
+      return;
+    }
+
+    notificationData.forEach(notification => {
+      list.appendChild(createNotificationItem(notification));
+    });
+
+  } catch (error) {
+    list.textContent = "";
+
+    const message = document.createElement("div");
+    message.className = "notification-empty";
+    message.textContent = error.message || "No se pudieron cargar las notificaciones.";
+
+    list.appendChild(message);
+
+  } finally {
+    notificationLoading = false;
+  }
+}
+
+// MARCAR NOTIFICACIONES COMO LEÍDAS
+async function markNotificationsRead() {
+  if (!currentSteamProfile) return;
+
+  const button = document.querySelector(".notification-read");
+  button.disabled = true;
+  button.textContent = "Actualizando...";
+
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "notifications_read"
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || data.message || "No se pudieron marcar como leídas.");
+    }
+
+    await loadNotifications();
+
+  } catch (error) {
+    const list = document.getElementById("notificationList");
+    list.textContent = "";
+
+    const message = document.createElement("div");
+    message.className = "notification-empty";
+    message.textContent = error.message || "Error al actualizar las notificaciones.";
+
+    list.appendChild(message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Marcar leídas";
+  }
+}
+
+// ACTUALIZAR NOTIFICACIONES AUTOMÁTICAMENTE
+function startNotificationUpdates() {
+  if (!currentSteamProfile) return;
+
+  if (notificationInterval) {
+    clearInterval(notificationInterval);
+  }
+
+  loadNotifications();
+
+  notificationInterval = setInterval(() => {
+    loadNotifications();
+  }, 5000);
+}
+
+// CERRAR PANEL SI SE HACE CLIC AFUERA
+document.addEventListener("click", function(event) {
+  const area = document.querySelector(".notification-area");
+  const panel = document.getElementById("notificationPanel");
+
+  if (area && panel && !area.contains(event.target)) {
+    panel.classList.remove("open");
+  }
 });
 
 // COPIAR ENLACE DE INVITACIÓN
@@ -513,6 +897,7 @@ function focusInvitedMatch() {
   }
 }
 
+// CARGAR PERFIL DE STEAM
 async function loadSteamProfile() {
   const container = document.getElementById("steamProfile");
   currentSteamProfile = null;
@@ -564,11 +949,13 @@ async function loadSteamProfile() {
 
     container.textContent = "";
     container.appendChild(row);
+
   } catch (error) {
     container.textContent = "No se pudo cargar el perfil de Steam.";
   }
 }
 
+// JUGADOR DEL EQUIPO
 function createRosterPlayer(player, isYou) {
   const item = document.createElement("div");
   item.className = "roster-player";
@@ -600,6 +987,7 @@ function createRosterPlayer(player, isYou) {
   return item;
 }
 
+// ESPACIO VACÍO
 function createEmptySlot() {
   const item = document.createElement("div");
   item.className = "roster-player roster-empty";
@@ -620,6 +1008,7 @@ function createEmptySlot() {
   return item;
 }
 
+// DIBUJAR UN EQUIPO
 function renderTeam(teamName, players, capacity, teamClass) {
   const panel = document.createElement("div");
   panel.className = "team-panel " + teamClass;
@@ -895,6 +1284,7 @@ function createChatPanel(matchId) {
   return panel;
 }
 
+// UNIRSE A UNA PARTIDA
 async function joinMatch(matchId, button) {
   button.disabled = true;
   button.textContent = "Uniéndote...";
@@ -919,6 +1309,8 @@ async function joinMatch(matchId, button) {
     };
 
     await loadMatches();
+    await loadNotifications();
+
   } catch (error) {
     const card = button.closest(".match");
     const messageElement = card.querySelector(".join-message");
@@ -929,6 +1321,7 @@ async function joinMatch(matchId, button) {
   }
 }
 
+// CAMBIAR DE EQUIPO
 async function changeMatchTeam(matchId, team, button) {
   button.disabled = true;
   button.textContent = "Cambiando...";
@@ -957,6 +1350,7 @@ async function changeMatchTeam(matchId, team, button) {
     };
 
     await loadMatches();
+
   } catch (error) {
     const card = button.closest(".match");
     const messageElement = card.querySelector(".join-message");
@@ -1008,8 +1402,8 @@ async function manageMatch(matchId, action, button) {
   }
 }
 
+// CARGAR PARTIDAS
 async function loadMatches() {
-  // Evitar que se acumulen temporizadores al volver a dibujar las salas.
   chatIntervals.forEach(interval => clearInterval(interval));
   chatIntervals = [];
 
@@ -1156,7 +1550,7 @@ async function loadMatches() {
 
       controls.appendChild(joinButton);
 
-      // INVITAR AMIGOS: SOLO EN PARTIDAS ABIERTAS
+      // INVITAR AMIGOS
       if (isOpen && !isFull) {
         const inviteButton = document.createElement("button");
         inviteButton.className = "btn invite-match";
@@ -1167,7 +1561,7 @@ async function loadMatches() {
         controls.appendChild(inviteButton);
       }
 
-      // CAMBIAR DE EQUIPO: SOLO MIENTRAS LA PARTIDA ESTÁ ABIERTA
+      // CAMBIAR DE EQUIPO
       if (isJoined && isOpen) {
         const targetTeam = myPlayer.team === "T" ? "CT" : "T";
         const targetCount = targetTeam === "T"
@@ -1266,7 +1660,6 @@ async function loadMatches() {
       container.appendChild(card);
     });
 
-    // SI LLEGÓ DESDE UN ENLACE, DESTACAR SU PARTIDA
     focusInvitedMatch();
 
   } catch (error) {
@@ -1279,6 +1672,7 @@ async function loadMatches() {
   }
 }
 
+// CREAR UNA PARTIDA
 document.getElementById("createForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -1342,9 +1736,14 @@ document.getElementById("createForm").addEventListener("submit", async function(
   }
 });
 
+// INICIALIZAR LA PÁGINA
 async function initializePage() {
   await loadSteamProfile();
   await loadMatches();
+
+  if (currentSteamProfile) {
+    startNotificationUpdates();
+  }
 }
 
 initializePage();
