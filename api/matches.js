@@ -680,7 +680,8 @@ module.exports = async (req, res) => {
               Prefer: "return=representation"
             },
             body: JSON.stringify({
-              status: "finished"
+              status: "finished",
+              finished_at: new Date().toISOString()
             })
           }
         );
