@@ -404,6 +404,37 @@ h2 { margin: 0; font-size: 22px; }
   border-top: 1px solid var(--line);
 }
 
+/* MI HISTORIAL */
+.history-list {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+}
+.history-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+.history-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.history-card p {
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.history-status {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: bold;
+}
+.history-status.finished { color: #8fda9b; }
+.history-status.progress { color: #80b9ed; }
+.history-status.open { color: #ff9a65; }
+
 .grid2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 28px; }
 .notice { border-left: 3px solid var(--red); padding: 12px 14px; background: #1c1519; color: #d9c6c9; border-radius: 4px; }
 .profile-row { display: flex; align-items: center; gap: 15px; margin: 18px 0; overflow-wrap: anywhere; }
@@ -456,7 +487,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
   nav { width: 100%; justify-content: center; gap: 15px; }
   .header-actions { width: 100%; justify-content: center; }
   .stats { grid-template-columns: 1fr; }
-  .matches,.grid2 { grid-template-columns: 1fr; }
+  .matches,.grid2,.history-list { grid-template-columns: 1fr; }
   .section-head { align-items: flex-start; flex-direction: column; }
   .match-bottom { align-items: flex-start; flex-direction: column; }
 }
@@ -477,6 +508,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
     <a href="#partidas">Partidas</a>
     <a href="#informacion">Cómo funciona</a>
     <a href="#mi-perfil">Mi perfil</a>
+    <a href="#mi-historial">Mi historial</a>
   </nav>
 
   <div class="header-actions">
@@ -523,6 +555,18 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
   <div class="stat"><small>Moneda de demostración</small><b>USD</b><small>Saldo ficticio</small></div>
   <div class="stat"><small>Estado</small><b>Demo</b><small>Versión inicial</small></div>
 </div>
+
+<section id="mi-historial">
+  <div class="section-head">
+    <h2>Mi historial</h2>
+    <button class="btn secondary" onclick="loadHistory()">
+      Actualizar historial
+    </button>
+  </div>
+  <div id="historyList" class="history-list">
+    <p class="muted">Conectá Steam para ver tu historial.</p>
+  </div>
+</section>
 
 <section id="partidas">
   <div class="section-head">
@@ -955,6 +999,144 @@ async function loadSteamProfile() {
   }
 }
 
+// FORMATEAR FECHAS DEL HISTORIAL
+function historyDate(value) {
+  if (!value) return "Todavía no registrada";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "No disponible";
+  }
+
+  return date.toLocaleString("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+// CARGAR HISTORIAL PERSONAL
+async function loadHistory() {
+  const container = document.getElementById("historyList");
+
+  if (!container) return;
+
+  if (!currentSteamProfile) {
+    container.textContent = "Conectá Steam para ver tu historial.";
+    return;
+  }
+
+  container.textContent = "Cargando tu historial...";
+
+  try {
+    const response = await fetch(
+      "/api/matches?action=history",
+      { cache: "no-store" }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error || data.message || "No se pudo cargar tu historial."
+      );
+    }
+
+    const history = Array.isArray(data.history)
+      ? data.history
+      : [];
+
+    container.textContent = "";
+
+    if (history.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent =
+        "Todavía no participaste en ninguna partida.";
+
+      container.appendChild(empty);
+      return;
+    }
+
+    history.forEach(match => {
+      const card = document.createElement("article");
+      card.className = "history-card";
+
+      const status = document.createElement("div");
+      status.className = "history-status";
+
+      if (match.status === "finished") {
+        status.classList.add("finished");
+        status.textContent = "● FINALIZADA";
+      } else if (match.status === "in_progress") {
+        status.classList.add("progress");
+        status.textContent = "● EN CURSO";
+      } else {
+        status.classList.add("open");
+        status.textContent = "● ABIERTA";
+      }
+
+      const title = document.createElement("h3");
+      title.textContent = match.name || "Partida";
+
+      const map = document.createElement("p");
+      map.textContent =
+        "Mapa: " + (match.map || "No disponible");
+
+      const team = document.createElement("p");
+
+      if (match.team === "T") {
+        team.textContent = "Tu equipo: Terroristas (T)";
+      } else if (match.team === "CT") {
+        team.textContent = "Tu equipo: Antiterroristas (CT)";
+      } else {
+        team.textContent = "Tu equipo: No disponible";
+      }
+
+      const joined = document.createElement("p");
+      joined.textContent =
+        "Te uniste: " + historyDate(match.joined_at);
+
+      const created = document.createElement("p");
+      created.textContent =
+        "Creada: " + historyDate(match.created_at);
+
+      const finished = document.createElement("p");
+      finished.textContent =
+        "Finalizada: " +
+        (match.finished_at
+          ? historyDate(match.finished_at)
+          : "Pendiente");
+
+      const fee = document.createElement("p");
+      fee.textContent =
+        "Entrada demo: $" +
+        Number(match.entry_fee || 0).toFixed(2) +
+        " USD";
+
+      card.append(
+        status,
+        title,
+        map,
+        team,
+        joined,
+        created,
+        finished,
+        fee
+      );
+
+      container.appendChild(card);
+    });
+
+  } catch (error) {
+    container.textContent =
+      error.message || "Error al cargar el historial.";
+  }
+}
+
 // JUGADOR DEL EQUIPO
 function createRosterPlayer(player, isYou) {
   const item = document.createElement("div");
@@ -1309,6 +1491,7 @@ async function joinMatch(matchId, button) {
     };
 
     await loadMatches();
+    await loadHistory();
     await loadNotifications();
 
   } catch (error) {
@@ -1350,6 +1533,7 @@ async function changeMatchTeam(matchId, team, button) {
     };
 
     await loadMatches();
+    await loadHistory();
 
   } catch (error) {
     const card = button.closest(".match");
@@ -1390,6 +1574,7 @@ async function manageMatch(matchId, action, button) {
     };
 
     await loadMatches();
+    await loadHistory();
 
   } catch (error) {
     const card = button.closest(".match");
@@ -1740,6 +1925,7 @@ document.getElementById("createForm").addEventListener("submit", async function(
 async function initializePage() {
   await loadSteamProfile();
   await loadMatches();
+  await loadHistory();
 
   if (currentSteamProfile) {
     startNotificationUpdates();
