@@ -279,11 +279,8 @@ module.exports = async (req, res) => {
         return res.status(200).json(data);
       }
 
-      // INICIAR O CERRAR PARTIDA
-      if (
-        body.action === "start_match" ||
-        body.action === "close_match"
-      ) {
+      // INICIAR PARTIDA: EXIGE 10 JUGADORES
+      if (body.action === "start_match") {
         const matchId = Number(body.match_id);
 
         if (!Number.isSafeInteger(matchId) || matchId <= 0) {
@@ -292,11 +289,43 @@ module.exports = async (req, res) => {
           });
         }
 
-        const isStarting = body.action === "start_match";
-        const currentStatus = isStarting ? "open" : "in_progress";
-        const newStatus = isStarting ? "in_progress" : "finished";
+        const response = await supabaseRequest("rpc/start_match", {
+          method: "POST",
+          body: JSON.stringify({
+            p_match_id: matchId,
+            p_steam_id: steamId
+          })
+        });
 
-        // Comprobar que la partida existe y pertenece al usuario
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Supabase start match error:", data);
+
+          return res.status(502).json({
+            error: "No se pudo iniciar la partida."
+          });
+        }
+
+        if (!data || data.success !== true) {
+          return res.status(400).json({
+            error: data?.message || "No se pudo iniciar la partida."
+          });
+        }
+
+        return res.status(200).json(data);
+      }
+
+      // CERRAR PARTIDA
+      if (body.action === "close_match") {
+        const matchId = Number(body.match_id);
+
+        if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+          return res.status(400).json({
+            error: "El identificador de la partida no es válido."
+          });
+        }
+
         const checkResponse = await supabaseRequest(
           "matches?id=eq." + matchId + "&select=id,created_by,status"
         );
@@ -325,24 +354,23 @@ module.exports = async (req, res) => {
           });
         }
 
-        if (match.status !== currentStatus) {
+        if (match.status !== "in_progress") {
           return res.status(400).json({
-            error: isStarting
-              ? "Esta partida ya no está disponible para iniciar."
-              : "Esta partida no está en curso."
+            error: "Esta partida no está en curso."
           });
         }
 
-        // Actualizar el estado de forma controlada
         const updateResponse = await supabaseRequest(
-          "matches?id=eq." + matchId + "&created_by=eq." + steamId + "&status=eq." + currentStatus,
+          "matches?id=eq." + matchId +
+          "&created_by=eq." + steamId +
+          "&status=eq.in_progress",
           {
             method: "PATCH",
             headers: {
               Prefer: "return=representation"
             },
             body: JSON.stringify({
-              status: newStatus
+              status: "finished"
             })
           }
         );
@@ -353,7 +381,7 @@ module.exports = async (req, res) => {
           console.error("Supabase status update error:", updated);
 
           return res.status(502).json({
-            error: "No se pudo actualizar el estado de la partida."
+            error: "No se pudo cerrar la partida."
           });
         }
 
@@ -365,10 +393,8 @@ module.exports = async (req, res) => {
 
         return res.status(200).json({
           success: true,
-          status: newStatus,
-          message: isStarting
-            ? "¡La partida comenzó correctamente!"
-            : "¡La partida se cerró correctamente!"
+          status: "finished",
+          message: "¡La partida se cerró correctamente!"
         });
       }
 
