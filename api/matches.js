@@ -138,7 +138,6 @@ module.exports = async (req, res) => {
         });
       }
 
-      // Recopilar todos los SteamID de las partidas
       const steamIds = [
         ...new Set(
           data.flatMap(match =>
@@ -147,10 +146,8 @@ module.exports = async (req, res) => {
         )
       ];
 
-      // Consultar los perfiles en Steam
       const steamProfiles = await getSteamPlayers(steamIds);
 
-      // Preparar las partidas con sus participantes y equipos
       const matches = data.map(match => {
         const participants = (match.match_players || []).map(player => {
           const profile = steamProfiles[player.steam_id] || {
@@ -240,6 +237,52 @@ module.exports = async (req, res) => {
         if (!data || data.success !== true) {
           return res.status(400).json({
             error: data?.message || "No se pudo unir a la partida."
+          });
+        }
+
+        return res.status(200).json(data);
+      }
+
+      // CAMBIAR DE EQUIPO
+      if (body.action === "change_team") {
+        const matchId = Number(body.match_id);
+        const team = body.team;
+
+        if (
+          !Number.isSafeInteger(matchId) ||
+          matchId <= 0 ||
+          !["T", "CT"].includes(team)
+        ) {
+          return res.status(400).json({
+            error: "Los datos para cambiar de equipo no son válidos."
+          });
+        }
+
+        const response = await supabaseRequest(
+          "rpc/change_match_team",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              p_match_id: matchId,
+              p_steam_id: steamId,
+              p_team: team
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Supabase change team error:", data);
+
+          return res.status(502).json({
+            error: "No se pudo cambiar de equipo."
+          });
+        }
+
+        if (!data || data.success !== true) {
+          return res.status(400).json({
+            error: data?.message || "No se pudo cambiar de equipo."
           });
         }
 
