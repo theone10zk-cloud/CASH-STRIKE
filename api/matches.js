@@ -238,6 +238,56 @@ module.exports = async (req, res) => {
       });
     }
 
+    // HISTORIAL PERSONAL DE PARTIDAS
+    if (
+      req.method === "GET" &&
+      req.query?.action === "history"
+    ) {
+      const steamId = getSteamSession(req);
+
+      if (!steamId) {
+        return res.status(401).json({
+          error: "Debes iniciar sesión con Steam."
+        });
+      }
+
+      const response = await supabaseRequest(
+        "match_players?steam_id=eq." + steamId +
+        "&select=match_id,team,joined_at,matches(id,name,map,entry_fee,status,created_at,finished_at)" +
+        "&order=joined_at.desc"
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Supabase history error:", data);
+
+        return res.status(502).json({
+          error: "No se pudo cargar tu historial de partidas."
+        });
+      }
+
+      const history = data
+        .filter(item => item.matches)
+        .map(item => ({
+          id: item.matches.id,
+          name: item.matches.name,
+          map: item.matches.map,
+          entry_fee: item.matches.entry_fee,
+          status: item.matches.status,
+          created_at: item.matches.created_at,
+          finished_at: item.matches.finished_at,
+          joined_at: item.joined_at,
+          team: item.team || "T"
+        }));
+
+      return res.status(200).json({
+        success: true,
+        history,
+        total: history.length
+      });
+    }
+
     // CHAT: CARGAR MENSAJES
     if (
       req.method === "GET" &&
@@ -540,7 +590,6 @@ module.exports = async (req, res) => {
           });
         }
 
-        // AVISAR A LOS JUGADORES QUE YA ESTABAN EN LA SALA
         await notifyMatchPlayers(matchId, steamId);
 
         return res.status(200).json(data);
