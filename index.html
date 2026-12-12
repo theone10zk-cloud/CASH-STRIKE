@@ -62,6 +62,8 @@ h1 span { color: var(--red); }
 .btn:disabled { opacity: .6; cursor: not-allowed; }
 .btn.secondary { background: #252c3a; border: 1px solid #394254; }
 .btn.change-team { background: #245d80; border: 1px solid #397da7; }
+.btn.start-match { background: #247344; border: 1px solid #36945c; }
+.btn.close-match { background: #8d3030; border: 1px solid #b44747; }
 .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 30px 0; }
 .stat,.panel,.match {
   background: var(--panel);
@@ -83,6 +85,7 @@ h2 { margin: 0; font-size: 22px; }
 .match-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .live { color: #ff6969; font-size: 12px; font-weight: bold; }
 .live.full { color: #ff9a65; }
+.live.progress { color: #80b9ed; }
 .match h3 { margin: 12px 0 4px; }
 .match p { margin: 4px 0; color: var(--muted); }
 .match-bottom {
@@ -93,10 +96,20 @@ h2 { margin: 0; font-size: 22px; }
   gap: 10px;
   margin-top: 16px;
 }
+.match-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .player-count { color: var(--muted); font-size: 13px; margin-top: 8px; }
 .join-message { font-size: 13px; margin-top: 10px; overflow-wrap: anywhere; }
 .join-message.success { color: #8fda9b; }
 .join-message.error { color: #ff7777; }
+.match-status-note {
+  color: #80b9ed;
+  font-size: 12px;
+  margin-top: 10px;
+}
 
 /* Equipos T y CT */
 .roster-title { font-size: 13px; font-weight: bold; margin: 16px 0 9px; color: #dce1eb; }
@@ -513,7 +526,6 @@ async function joinMatch(matchId, button) {
   }
 }
 
-// CAMBIAR ENTRE T Y CT
 async function changeMatchTeam(matchId, team, button) {
   button.disabled = true;
   button.textContent = "Cambiando...";
@@ -549,6 +561,47 @@ async function changeMatchTeam(matchId, team, button) {
     messageElement.textContent = error.message || "No se pudo cambiar de equipo.";
     button.disabled = false;
     button.textContent = team === "T" ? "Cambiar a T" : "Cambiar a CT";
+  }
+}
+
+// INICIAR O CERRAR PARTIDA
+async function manageMatch(matchId, action, button) {
+  const isStarting = action === "start_match";
+
+  button.disabled = true;
+  button.textContent = isStarting ? "Iniciando..." : "Cerrando...";
+
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: action,
+        match_id: matchId
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || data.message || "No se pudo actualizar la partida.");
+    }
+
+    joinNotice = {
+      matchId: String(matchId),
+      message: data.message || "Estado de la partida actualizado."
+    };
+
+    await loadMatches();
+
+  } catch (error) {
+    const card = button.closest(".match");
+    const messageElement = card.querySelector(".join-message");
+    messageElement.className = "join-message error";
+    messageElement.textContent = error.message || "No se pudo actualizar la partida.";
+
+    button.disabled = false;
+    button.textContent = isStarting ? "Iniciar partida" : "Cerrar partida";
   }
 }
 
@@ -589,6 +642,13 @@ async function loadMatches() {
       const maxPlayers = Number(match.max_players || 10);
       const teamCapacity = Math.ceil(maxPlayers / 2);
       const isFull = currentPlayers >= maxPlayers;
+      const isInProgress = match.status === "in_progress";
+      const isOpen = match.status === "open";
+
+      const isCreator = Boolean(
+        currentSteamProfile &&
+        String(match.created_by) === currentSteamProfile.steamId
+      );
 
       const terroristPlayers = players.filter(player => player.team === "T");
       const counterTerroristPlayers = players.filter(player => player.team === "CT");
@@ -603,8 +663,17 @@ async function loadMatches() {
       top.className = "match-top";
 
       const status = document.createElement("span");
-      status.className = isFull ? "live full" : "live";
-      status.textContent = isFull ? "● COMPLETA" : "● ABIERTA";
+
+      if (isInProgress) {
+        status.className = "live progress";
+        status.textContent = "● EN CURSO";
+      } else if (isFull) {
+        status.className = "live full";
+        status.textContent = "● COMPLETA";
+      } else {
+        status.className = "live";
+        status.textContent = "● ABIERTA";
+      }
 
       const format = document.createElement("span");
       format.className = "muted";
@@ -654,11 +723,17 @@ async function loadMatches() {
       const prize = document.createElement("b");
       prize.textContent = "Pozo demo: $" + (Number(match.entry_fee) * 10).toFixed(2) + " USD";
 
+      const controls = document.createElement("div");
+      controls.className = "match-controls";
+
       const joinButton = document.createElement("button");
       joinButton.className = "btn";
 
       if (isJoined) {
         joinButton.textContent = "Unido";
+        joinButton.disabled = true;
+      } else if (isInProgress) {
+        joinButton.textContent = "En curso";
         joinButton.disabled = true;
       } else if (isFull) {
         joinButton.textContent = "Partida completa";
@@ -670,11 +745,10 @@ async function loadMatches() {
         });
       }
 
-      bottom.appendChild(prize);
-      bottom.appendChild(joinButton);
+      controls.appendChild(joinButton);
 
-      // Mostrar el botón de cambio solamente al jugador que ya está unido.
-      if (isJoined) {
+      // Botón para cambiar de equipo: solo mientras la partida está abierta.
+      if (isJoined && isOpen) {
         const targetTeam = myPlayer.team === "T" ? "CT" : "T";
         const targetCount = targetTeam === "T"
           ? terroristPlayers.length
@@ -693,8 +767,48 @@ async function loadMatches() {
           });
         }
 
-        bottom.appendChild(changeButton);
+        controls.appendChild(changeButton);
       }
+
+      // Controles exclusivos del creador.
+      if (isCreator && isOpen) {
+        const startButton = document.createElement("button");
+        startButton.className = "btn start-match";
+        startButton.textContent = "Iniciar partida";
+
+        startButton.addEventListener("click", function() {
+          const confirmed = window.confirm(
+            "¿Seguro que querés iniciar esta partida? Ya no se podrán unir nuevos jugadores."
+          );
+
+          if (confirmed) {
+            manageMatch(match.id, "start_match", startButton);
+          }
+        });
+
+        controls.appendChild(startButton);
+      }
+
+      if (isCreator && isInProgress) {
+        const closeButton = document.createElement("button");
+        closeButton.className = "btn close-match";
+        closeButton.textContent = "Cerrar partida";
+
+        closeButton.addEventListener("click", function() {
+          const confirmed = window.confirm(
+            "¿Seguro que querés cerrar esta partida? Dejará de aparecer en las partidas disponibles."
+          );
+
+          if (confirmed) {
+            manageMatch(match.id, "close_match", closeButton);
+          }
+        });
+
+        controls.appendChild(closeButton);
+      }
+
+      bottom.appendChild(prize);
+      bottom.appendChild(controls);
 
       const joinMessage = document.createElement("div");
       joinMessage.className = "join-message";
@@ -714,8 +828,15 @@ async function loadMatches() {
       card.appendChild(rosterTitle);
       card.appendChild(teams);
       card.appendChild(bottom);
-      card.appendChild(joinMessage);
 
+      if (isInProgress) {
+        const note = document.createElement("div");
+        note.className = "match-status-note";
+        note.textContent = "Esta partida ya comenzó. No se aceptan nuevos jugadores ni cambios de equipo.";
+        card.appendChild(note);
+      }
+
+      card.appendChild(joinMessage);
       container.appendChild(card);
     });
 
