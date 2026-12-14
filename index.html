@@ -177,6 +177,83 @@ h2 { margin: 0; font-size: 22px; }
 .roster-empty .roster-avatar { border: 1px dashed #394254; background: #171d29; }
 .unassigned-note { color: #d9b77a; font-size: 11px; margin-top: 9px; }
 
+/* VOTACIÓN DE MAPAS */
+.vote-panel {
+  margin-top: 18px;
+  padding: 15px;
+  background: #0d111a;
+  border: 1px solid #394254;
+  border-radius: 10px;
+}
+.vote-title { font-size: 15px; font-weight: bold; margin-bottom: 6px; }
+.vote-description { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.vote-progress {
+  height: 7px;
+  background: #252c3a;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+.vote-progress-bar {
+  height: 100%;
+  background: var(--red);
+  transition: width .25s;
+}
+.vote-maps {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.vote-map-button {
+  width: 100%;
+  padding: 11px;
+  background: #171e2b;
+  color: white;
+  border: 1px solid #394254;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  text-align: left;
+}
+.vote-map-button:hover { border-color: var(--red); background: #25202a; }
+.vote-map-button:disabled { opacity: .6; cursor: not-allowed; }
+.vote-map-count {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: normal;
+}
+.vote-result {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #171e2b;
+  border: 1px solid var(--line);
+}
+.vote-result.winner {
+  border-color: #36945c;
+  background: #14271d;
+}
+.vote-message {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+  min-height: 18px;
+}
+.vote-message.error { color: #ff7777; }
+.vote-message.success { color: #8fda9b; }
+.vote-winner {
+  font-size: 19px;
+  font-weight: bold;
+  color: #8fda9b;
+  margin-top: 6px;
+}
+@media(max-width:430px) {
+  .vote-maps { grid-template-columns: 1fr; }
+}
+
 /* CHAT DE PARTIDA */
 .chat-panel {
   margin-top: 18px;
@@ -281,9 +358,7 @@ h2 { margin: 0; font-size: 22px; }
   align-items: center;
   gap: 12px;
 }
-.notification-area {
-  position: relative;
-}
+.notification-area { position: relative; }
 .notification-bell {
   position: relative;
   min-width: 46px;
@@ -308,9 +383,7 @@ h2 { margin: 0; font-size: 22px; }
   align-items: center;
   justify-content: center;
 }
-.notification-badge.visible {
-  display: flex;
-}
+.notification-badge.visible { display: flex; }
 .notification-panel {
   display: none;
   position: absolute;
@@ -325,9 +398,7 @@ h2 { margin: 0; font-size: 22px; }
   border-radius: 12px;
   box-shadow: 0 12px 35px rgba(0,0,0,.55);
 }
-.notification-panel.open {
-  display: block;
-}
+.notification-panel.open { display: block; }
 .notification-header {
   position: sticky;
   top: 0;
@@ -340,9 +411,7 @@ h2 { margin: 0; font-size: 22px; }
   background: #171d29;
   border-bottom: 1px solid var(--line);
 }
-.notification-header strong {
-  font-size: 14px;
-}
+.notification-header strong { font-size: 14px; }
 .notification-read {
   border: 0;
   background: transparent;
@@ -350,9 +419,7 @@ h2 { margin: 0; font-size: 22px; }
   font-size: 11px;
   cursor: pointer;
 }
-.notification-read:hover {
-  color: white;
-}
+.notification-read:hover { color: white; }
 .notification-item {
   display: flex;
   align-items: flex-start;
@@ -362,12 +429,8 @@ h2 { margin: 0; font-size: 22px; }
   cursor: pointer;
   transition: background .15s;
 }
-.notification-item:hover {
-  background: #202838;
-}
-.notification-item.unread {
-  background: rgba(239,52,52,.07);
-}
+.notification-item:hover { background: #202838; }
+.notification-item.unread { background: rgba(239,52,52,.07); }
 .notification-avatar {
   width: 38px;
   height: 38px;
@@ -376,21 +439,14 @@ h2 { margin: 0; font-size: 22px; }
   background: #252c3a;
   flex-shrink: 0;
 }
-.notification-content {
-  flex: 1;
-  min-width: 0;
-}
+.notification-content { flex: 1; min-width: 0; }
 .notification-message {
   color: #e5e9f1;
   font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.notification-time {
-  color: #737e91;
-  font-size: 10px;
-  margin-top: 4px;
-}
+.notification-time { color: #737e91; font-size: 10px; margin-top: 4px; }
 .notification-empty {
   padding: 24px 14px;
   text-align: center;
@@ -416,15 +472,8 @@ h2 { margin: 0; font-size: 22px; }
   border-radius: 10px;
   padding: 16px;
 }
-.history-card h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-.history-card p {
-  margin: 5px 0;
-  color: var(--muted);
-  font-size: 13px;
-}
+.history-card h3 { margin: 0 0 8px; font-size: 16px; }
+.history-card p { margin: 5px 0; color: var(--muted); font-size: 13px; }
 .history-status {
   display: inline-block;
   margin-bottom: 8px;
@@ -559,9 +608,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
 <section id="mi-historial">
   <div class="section-head">
     <h2>Mi historial</h2>
-    <button class="btn secondary" onclick="loadHistory()">
-      Actualizar historial
-    </button>
+    <button class="btn secondary" onclick="loadHistory()">Actualizar historial</button>
   </div>
   <div id="historyList" class="history-list">
     <p class="muted">Conectá Steam para ver tu historial.</p>
@@ -609,7 +656,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
         <input id="matchName" type="text" placeholder="Ejemplo: Mi partida competitiva" minlength="3" maxlength="40" required>
       </div>
       <div class="field">
-        <label for="matchMap">Seleccionar mapa</label>
+        <label for="matchMap">Mapa provisional</label>
         <select id="matchMap" required>
           <option value="Mirage">Mirage</option>
           <option value="Inferno">Inferno</option>
@@ -619,6 +666,7 @@ footer { border-top: 1px solid var(--line); padding: 25px 20px; text-align: cent
           <option value="Anubis">Anubis</option>
           <option value="Overpass">Overpass</option>
         </select>
+        <div class="form-help">El mapa definitivo se decidirá mediante la votación de los 10 jugadores.</div>
       </div>
       <div class="field">
         <label for="entryFee">Entrada de demostración (USD)</label>
@@ -639,6 +687,8 @@ let currentSteamProfile = null;
 let joinNotice = null;
 let chatIntervals = [];
 
+let voteIntervals = [];
+let voteRequests = {};
 let notificationInterval = null;
 let notificationLoading = false;
 let notificationData = [];
@@ -662,7 +712,7 @@ document.getElementById("createModal").addEventListener("click", function(event)
   if (event.target === this) closeCreateModal();
 });
 
-// NOTIFICACIONES: ABRIR Y CERRAR
+// NOTIFICACIONES
 function toggleNotifications() {
   const panel = document.getElementById("notificationPanel");
   panel.classList.toggle("open");
@@ -672,12 +722,9 @@ function toggleNotifications() {
   }
 }
 
-// FORMATEAR FECHA DE NOTIFICACIÓN
 function notificationTime(dateValue) {
   if (!dateValue) return "";
-
   const date = new Date(dateValue);
-
   if (Number.isNaN(date.getTime())) return "";
 
   return date.toLocaleString("es-AR", {
@@ -688,14 +735,11 @@ function notificationTime(dateValue) {
   });
 }
 
-// CREAR UNA NOTIFICACIÓN EN PANTALLA
 function createNotificationItem(notification) {
   const item = document.createElement("div");
   item.className = "notification-item";
 
-  if (!notification.read_at) {
-    item.classList.add("unread");
-  }
+  if (!notification.read_at) item.classList.add("unread");
 
   const avatar = document.createElement("img");
   avatar.className = "notification-avatar";
@@ -740,7 +784,6 @@ function createNotificationItem(notification) {
 
   content.appendChild(message);
   content.appendChild(time);
-
   item.appendChild(avatar);
   item.appendChild(content);
 
@@ -756,10 +799,8 @@ function createNotificationItem(notification) {
   return item;
 }
 
-// CARGAR NOTIFICACIONES DEL USUARIO
 async function loadNotifications() {
   if (!currentSteamProfile || notificationLoading) return;
-
   notificationLoading = true;
 
   const list = document.getElementById("notificationList");
@@ -789,7 +830,6 @@ async function loadNotifications() {
 
     badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
     badge.classList.toggle("visible", unreadCount > 0);
-
     list.textContent = "";
 
     if (notificationData.length === 0) {
@@ -806,19 +846,15 @@ async function loadNotifications() {
 
   } catch (error) {
     list.textContent = "";
-
     const message = document.createElement("div");
     message.className = "notification-empty";
     message.textContent = error.message || "No se pudieron cargar las notificaciones.";
-
     list.appendChild(message);
-
   } finally {
     notificationLoading = false;
   }
 }
 
-// MARCAR NOTIFICACIONES COMO LEÍDAS
 async function markNotificationsRead() {
   if (!currentSteamProfile) return;
 
@@ -830,9 +866,7 @@ async function markNotificationsRead() {
     const response = await fetch("/api/matches", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "notifications_read"
-      })
+      body: JSON.stringify({ action: "notifications_read" })
     });
 
     const data = await response.json();
@@ -842,7 +876,6 @@ async function markNotificationsRead() {
     }
 
     await loadNotifications();
-
   } catch (error) {
     const list = document.getElementById("notificationList");
     list.textContent = "";
@@ -850,23 +883,17 @@ async function markNotificationsRead() {
     const message = document.createElement("div");
     message.className = "notification-empty";
     message.textContent = error.message || "Error al actualizar las notificaciones.";
-
     list.appendChild(message);
-
   } finally {
     button.disabled = false;
     button.textContent = "Marcar leídas";
   }
 }
 
-// ACTUALIZAR NOTIFICACIONES AUTOMÁTICAMENTE
 function startNotificationUpdates() {
   if (!currentSteamProfile) return;
 
-  if (notificationInterval) {
-    clearInterval(notificationInterval);
-  }
-
+  if (notificationInterval) clearInterval(notificationInterval);
   loadNotifications();
 
   notificationInterval = setInterval(() => {
@@ -874,7 +901,6 @@ function startNotificationUpdates() {
   }, 5000);
 }
 
-// CERRAR PANEL SI SE HACE CLIC AFUERA
 document.addEventListener("click", function(event) {
   const area = document.querySelector(".notification-area");
   const panel = document.getElementById("notificationPanel");
@@ -884,7 +910,7 @@ document.addEventListener("click", function(event) {
   }
 });
 
-// COPIAR ENLACE DE INVITACIÓN
+// INVITACIONES
 async function inviteMatch(matchId, button) {
   const inviteUrl = new URL(window.location.href);
   inviteUrl.searchParams.set("match", String(matchId));
@@ -901,7 +927,6 @@ async function inviteMatch(matchId, button) {
       button.textContent = originalText;
       button.disabled = false;
     }, 2000);
-
   } catch (error) {
     window.prompt("Copiá este enlace para invitar a tus amigos:", inviteUrl.toString());
     button.textContent = originalText;
@@ -909,24 +934,17 @@ async function inviteMatch(matchId, button) {
   }
 }
 
-// ENCONTRAR LA PARTIDA DEL ENLACE
 function focusInvitedMatch() {
   const params = new URLSearchParams(window.location.search);
   const invitedMatchId = params.get("match");
 
-  if (!invitedMatchId || !/^\d+$/.test(invitedMatchId)) {
-    return;
-  }
+  if (!invitedMatchId || !/^\d+$/.test(invitedMatchId)) return;
 
   const invitedCard = document.getElementById("match-" + invitedMatchId);
 
   if (invitedCard) {
     invitedCard.classList.add("invited-highlight");
-
-    invitedCard.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
+    invitedCard.scrollIntoView({ behavior: "smooth", block: "center" });
 
     const title = invitedCard.querySelector("h3");
     if (title && !title.textContent.startsWith("★ PARTIDA INVITADA:")) {
@@ -941,7 +959,7 @@ function focusInvitedMatch() {
   }
 }
 
-// CARGAR PERFIL DE STEAM
+// PERFIL DE STEAM
 async function loadSteamProfile() {
   const container = document.getElementById("steamProfile");
   currentSteamProfile = null;
@@ -968,11 +986,13 @@ async function loadSteamProfile() {
     const avatar = document.createElement("img");
     avatar.className = "profile-avatar";
     avatar.alt = "Avatar de Steam";
+
     if (typeof data.avatar === "string" && data.avatar.startsWith("https://")) {
       avatar.src = data.avatar;
     }
 
     const details = document.createElement("div");
+
     const name = document.createElement("div");
     name.className = "profile-name";
     name.textContent = data.personaname;
@@ -985,12 +1005,8 @@ async function loadSteamProfile() {
     id.className = "profile-id";
     id.textContent = "SteamID: " + data.steamId;
 
-    details.appendChild(name);
-    details.appendChild(status);
-    details.appendChild(id);
-    row.appendChild(avatar);
-    row.appendChild(details);
-
+    details.append(name, status, id);
+    row.append(avatar, details);
     container.textContent = "";
     container.appendChild(row);
 
@@ -999,15 +1015,11 @@ async function loadSteamProfile() {
   }
 }
 
-// FORMATEAR FECHAS DEL HISTORIAL
+// HISTORIAL
 function historyDate(value) {
   if (!value) return "Todavía no registrada";
-
   const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "No disponible";
-  }
+  if (Number.isNaN(date.getTime())) return "No disponible";
 
   return date.toLocaleString("es-AR", {
     day: "2-digit",
@@ -1018,10 +1030,8 @@ function historyDate(value) {
   });
 }
 
-// CARGAR HISTORIAL PERSONAL
 async function loadHistory() {
   const container = document.getElementById("historyList");
-
   if (!container) return;
 
   if (!currentSteamProfile) {
@@ -1040,23 +1050,16 @@ async function loadHistory() {
     const data = await response.json();
 
     if (!response.ok || !data.success) {
-      throw new Error(
-        data.error || data.message || "No se pudo cargar tu historial."
-      );
+      throw new Error(data.error || data.message || "No se pudo cargar tu historial.");
     }
 
-    const history = Array.isArray(data.history)
-      ? data.history
-      : [];
-
+    const history = Array.isArray(data.history) ? data.history : [];
     container.textContent = "";
 
     if (history.length === 0) {
       const empty = document.createElement("p");
       empty.className = "muted";
-      empty.textContent =
-        "Todavía no participaste en ninguna partida.";
-
+      empty.textContent = "Todavía no participaste en ninguna partida.";
       container.appendChild(empty);
       return;
     }
@@ -1083,11 +1086,9 @@ async function loadHistory() {
       title.textContent = match.name || "Partida";
 
       const map = document.createElement("p");
-      map.textContent =
-        "Mapa: " + (match.map || "No disponible");
+      map.textContent = "Mapa: " + (match.map || "No disponible");
 
       const team = document.createElement("p");
-
       if (match.team === "T") {
         team.textContent = "Tu equipo: Terroristas (T)";
       } else if (match.team === "CT") {
@@ -1097,47 +1098,29 @@ async function loadHistory() {
       }
 
       const joined = document.createElement("p");
-      joined.textContent =
-        "Te uniste: " + historyDate(match.joined_at);
+      joined.textContent = "Te uniste: " + historyDate(match.joined_at);
 
       const created = document.createElement("p");
-      created.textContent =
-        "Creada: " + historyDate(match.created_at);
+      created.textContent = "Creada: " + historyDate(match.created_at);
 
       const finished = document.createElement("p");
-      finished.textContent =
-        "Finalizada: " +
-        (match.finished_at
-          ? historyDate(match.finished_at)
-          : "Pendiente");
+      finished.textContent = "Finalizada: " +
+        (match.finished_at ? historyDate(match.finished_at) : "Pendiente");
 
       const fee = document.createElement("p");
-      fee.textContent =
-        "Entrada demo: $" +
-        Number(match.entry_fee || 0).toFixed(2) +
-        " USD";
+      fee.textContent = "Entrada demo: $" +
+        Number(match.entry_fee || 0).toFixed(2) + " USD";
 
-      card.append(
-        status,
-        title,
-        map,
-        team,
-        joined,
-        created,
-        finished,
-        fee
-      );
-
+      card.append(status, title, map, team, joined, created, finished, fee);
       container.appendChild(card);
     });
 
   } catch (error) {
-    container.textContent =
-      error.message || "Error al cargar el historial.";
+    container.textContent = error.message || "Error al cargar el historial.";
   }
 }
 
-// JUGADOR DEL EQUIPO
+// EQUIPOS
 function createRosterPlayer(player, isYou) {
   const item = document.createElement("div");
   item.className = "roster-player";
@@ -1145,6 +1128,7 @@ function createRosterPlayer(player, isYou) {
   const avatar = document.createElement("img");
   avatar.className = "roster-avatar";
   avatar.alt = "Avatar de jugador";
+
   if (typeof player.avatar === "string" && player.avatar.startsWith("https://")) {
     avatar.src = player.avatar;
   }
@@ -1164,12 +1148,10 @@ function createRosterPlayer(player, isYou) {
   }
 
   details.appendChild(name);
-  item.appendChild(avatar);
-  item.appendChild(details);
+  item.append(avatar, details);
   return item;
 }
 
-// ESPACIO VACÍO
 function createEmptySlot() {
   const item = document.createElement("div");
   item.className = "roster-player roster-empty";
@@ -1185,12 +1167,10 @@ function createEmptySlot() {
   name.textContent = "Esperando jugador...";
 
   details.appendChild(name);
-  item.appendChild(avatar);
-  item.appendChild(details);
+  item.append(avatar, details);
   return item;
 }
 
-// DIBUJAR UN EQUIPO
 function renderTeam(teamName, players, capacity, teamClass) {
   const panel = document.createElement("div");
   panel.className = "team-panel " + teamClass;
@@ -1205,8 +1185,7 @@ function renderTeam(teamName, players, capacity, teamClass) {
   count.className = "team-count";
   count.textContent = players.length + "/" + capacity;
 
-  heading.appendChild(name);
-  heading.appendChild(count);
+  heading.append(name, count);
 
   const roster = document.createElement("div");
   roster.className = "team-roster";
@@ -1224,12 +1203,11 @@ function renderTeam(teamName, players, capacity, teamClass) {
     roster.appendChild(createEmptySlot());
   }
 
-  panel.appendChild(heading);
-  panel.appendChild(roster);
+  panel.append(heading, roster);
   return panel;
 }
 
-// CREAR UN MENSAJE DE CHAT DE FORMA SEGURA
+// CHAT
 function createChatMessage(message) {
   const item = document.createElement("div");
   item.className = "chat-message";
@@ -1251,8 +1229,7 @@ function createChatMessage(message) {
 
   const author = document.createElement("span");
   author.className = "chat-author";
-  author.textContent =
-    (message.player && message.player.name) || "Jugador Steam";
+  author.textContent = (message.player && message.player.name) || "Jugador Steam";
 
   const time = document.createElement("span");
   time.className = "chat-time";
@@ -1271,17 +1248,12 @@ function createChatMessage(message) {
   text.className = "chat-text";
   text.textContent = message.message || "";
 
-  meta.appendChild(author);
-  meta.appendChild(time);
-  content.appendChild(meta);
-  content.appendChild(text);
-  item.appendChild(avatar);
-  item.appendChild(content);
-
+  meta.append(author, time);
+  content.append(meta, text);
+  item.append(avatar, content);
   return item;
 }
 
-// CARGAR LOS MENSAJES DE UNA SALA
 async function loadChat(matchId, messagesContainer, statusElement) {
   if (!messagesContainer.isConnected) return;
 
@@ -1332,7 +1304,6 @@ async function loadChat(matchId, messagesContainer, statusElement) {
   }
 }
 
-// ENVIAR UN MENSAJE
 async function sendChatMessage(matchId, input, sendButton, statusElement, messagesContainer) {
   const message = input.value.trim();
 
@@ -1373,7 +1344,6 @@ async function sendChatMessage(matchId, input, sendButton, statusElement, messag
     input.value = "";
     statusElement.className = "chat-status success";
     statusElement.textContent = "Mensaje enviado.";
-
     await loadChat(matchId, messagesContainer, statusElement);
 
   } catch (error) {
@@ -1386,7 +1356,6 @@ async function sendChatMessage(matchId, input, sendButton, statusElement, messag
   }
 }
 
-// CONSTRUIR EL PANEL DE CHAT
 function createChatPanel(matchId) {
   const panel = document.createElement("section");
   panel.className = "chat-panel";
@@ -1400,8 +1369,7 @@ function createChatPanel(matchId) {
   const subtitle = document.createElement("span");
   subtitle.textContent = "Solo jugadores unidos";
 
-  heading.appendChild(title);
-  heading.appendChild(subtitle);
+  heading.append(title, subtitle);
 
   const messages = document.createElement("div");
   messages.className = "chat-messages";
@@ -1431,8 +1399,7 @@ function createChatPanel(matchId) {
   status.className = "chat-status";
   status.textContent = "Cargando mensajes...";
 
-  form.appendChild(input);
-  form.appendChild(sendButton);
+  form.append(input, sendButton);
 
   form.addEventListener("submit", function(event) {
     event.preventDefault();
@@ -1446,11 +1413,7 @@ function createChatPanel(matchId) {
     }
   });
 
-  panel.appendChild(heading);
-  panel.appendChild(messages);
-  panel.appendChild(form);
-  panel.appendChild(status);
-
+  panel.append(heading, messages, form, status);
   loadChat(matchId, messages, status);
 
   const interval = setInterval(() => {
@@ -1462,8 +1425,331 @@ function createChatPanel(matchId) {
   }, 5000);
 
   chatIntervals.push(interval);
+  return panel;
+}
+
+// ==============================
+// VOTACIÓN DE MAPAS
+// ==============================
+
+// Consultar el estado de la votación en la API.
+async function fetchVoteStatus(matchId) {
+  const response = await fetch(
+    "/api/matches?action=vote_status&match_id=" + encodeURIComponent(matchId),
+    { cache: "no-store" }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.message || "No se pudo consultar la votación.");
+  }
+
+  return data;
+}
+
+// Obtener el total de votos de un mapa desde los resultados.
+function getMapVoteCount(results, mapName) {
+  if (!Array.isArray(results)) return 0;
+
+  const item = results.find(result => {
+    return String(result.map || result.name || "") === String(mapName);
+  });
+
+  if (!item) return 0;
+
+  return Number(
+    item.votes ??
+    item.vote_count ??
+    item.count ??
+    item.total ??
+    0
+  );
+}
+
+// Crear el panel de votación.
+function createVotePanel(matchId) {
+  const panel = document.createElement("section");
+  panel.className = "vote-panel";
+  panel.id = "vote-panel-" + matchId;
+
+  const title = document.createElement("div");
+  title.className = "vote-title";
+  title.textContent = "🗺️ Votación de mapas";
+
+  const description = document.createElement("div");
+  description.className = "vote-description";
+  description.textContent = "La votación comenzará cuando se unan los 10 jugadores.";
+
+  const progressText = document.createElement("div");
+  progressText.className = "vote-description";
+  progressText.textContent = "Esperando jugadores...";
+
+  const progress = document.createElement("div");
+  progress.className = "vote-progress";
+
+  const progressBar = document.createElement("div");
+  progressBar.className = "vote-progress-bar";
+  progressBar.style.width = "0%";
+  progress.appendChild(progressBar);
+
+  const maps = document.createElement("div");
+  maps.className = "vote-maps";
+
+  const result = document.createElement("div");
+  result.className = "vote-result";
+  result.hidden = true;
+
+  const message = document.createElement("div");
+  message.className = "vote-message";
+  message.setAttribute("aria-live", "polite");
+
+  panel.append(
+    title,
+    description,
+    progressText,
+    progress,
+    maps,
+    result,
+    message
+  );
 
   return panel;
+}
+
+// Mostrar el estado actual de la votación.
+function renderVotePanel(panel, statusData, matchMapElement, startButton) {
+  if (!panel || !panel.isConnected) return;
+
+  const description = panel.children[1];
+  const progressText = panel.children[2];
+  const progressBar = panel.querySelector(".vote-progress-bar");
+  const mapsContainer = panel.querySelector(".vote-maps");
+  const resultContainer = panel.querySelector(".vote-result");
+  const message = panel.querySelector(".vote-message");
+
+  const state = statusData.status || "waiting";
+  const round = Number(statusData.round || 1);
+  const received = Number(statusData.votes_received || 0);
+  const required = Number(statusData.votes_required || 10);
+  const players = Number(statusData.players || 0);
+  const allowedMaps = Array.isArray(statusData.allowed_maps)
+    ? statusData.allowed_maps
+    : [];
+
+  const results = Array.isArray(statusData.results)
+    ? statusData.results
+    : [];
+
+  const selectedMap = statusData.selected_map || null;
+
+  progressBar.style.width = Math.min(
+    100,
+    required > 0 ? (received / required) * 100 : 0
+  ) + "%";
+
+  mapsContainer.textContent = "";
+  resultContainer.textContent = "";
+  resultContainer.hidden = true;
+  message.textContent = "";
+  message.className = "vote-message";
+
+  if (state === "waiting") {
+    description.textContent =
+      "La votación comenzará automáticamente cuando estén los 10 jugadores.";
+
+    progressText.textContent = players + "/10 jugadores unidos. Todavía no se puede votar.";
+
+    if (startButton) {
+      startButton.disabled = true;
+      startButton.textContent = "Esperando votación";
+    }
+
+    return;
+  }
+
+  if (state === "voting") {
+    description.textContent = round === 1
+      ? "Primera ronda: elegí el mapa que querés jugar."
+      : "Desempate: elegí uno de los dos mapas finalistas.";
+
+    progressText.textContent =
+      "Ronda " + round + " · " + received + "/" + required + " votos recibidos";
+
+    allowedMaps.forEach(mapName => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "vote-map-button";
+
+      const mapTitle = document.createElement("span");
+      mapTitle.textContent = mapName;
+
+      const count = document.createElement("span");
+      count.className = "vote-map-count";
+      count.textContent = getMapVoteCount(results, mapName) + " votos";
+
+      button.append(mapTitle, count);
+
+      button.addEventListener("click", function() {
+        submitMapVote(matchId, mapName, button, panel);
+      });
+
+      mapsContainer.appendChild(button);
+    });
+
+    if (startButton) {
+      startButton.disabled = true;
+      startButton.textContent = "Esperando mapa ganador";
+    }
+
+    return;
+  }
+
+  if (state === "finished" && selectedMap) {
+    description.textContent = "La votación terminó. El mapa quedó definido.";
+    progressText.textContent = "Votación completada.";
+
+    if (matchMapElement) {
+      matchMapElement.textContent = "Mapa: " + selectedMap;
+    }
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Mapa seleccionado";
+
+    const winner = document.createElement("div");
+    winner.className = "vote-winner";
+    winner.textContent = selectedMap;
+
+    resultContainer.className = "vote-result winner";
+    resultContainer.append(heading, winner);
+    resultContainer.hidden = false;
+
+    if (startButton) {
+      startButton.disabled = false;
+      startButton.textContent = "Iniciar partida";
+    }
+
+    return;
+  }
+
+  description.textContent = "No hay una votación disponible en este momento.";
+  progressText.textContent = "Estado de votación: " + state;
+
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.textContent = "Esperando votación";
+  }
+}
+
+// Enviar o cambiar el voto de un jugador.
+async function submitMapVote(matchId, mapName, button, panel) {
+  if (button.disabled) return;
+
+  const message = panel.querySelector(".vote-message");
+  const buttons = panel.querySelectorAll(".vote-map-button");
+
+  buttons.forEach(item => item.disabled = true);
+
+  message.className = "vote-message";
+  message.textContent = "Registrando tu voto...";
+
+  try {
+    const response = await fetch("/api/matches", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "vote_map",
+        match_id: matchId,
+        map: mapName
+      })
+    });
+
+    const data = await response.json();
+    const result = data.result || data;
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        data.error ||
+        result.message ||
+        data.message ||
+        "No se pudo registrar tu voto."
+      );
+    }
+
+    message.className = "vote-message success";
+    message.textContent = "Voto registrado: " + mapName + ".";
+    await refreshVoteStatus(matchId);
+
+  } catch (error) {
+    message.className = "vote-message error";
+    message.textContent = error.message || "Error al votar.";
+
+    buttons.forEach(item => item.disabled = false);
+  }
+}
+
+// Actualizar el panel consultando la API.
+async function refreshVoteStatus(matchId) {
+  const panel = document.getElementById("vote-panel-" + matchId);
+  if (!panel || !panel.isConnected) return;
+
+  const card = document.getElementById("match-" + matchId);
+  if (!card) return;
+
+  const mapElement = card.querySelector(".match-map");
+  const startButton = card.querySelector(".start-match");
+
+  if (voteRequests[matchId]) return;
+  voteRequests[matchId] = true;
+
+  try {
+    const data = await fetchVoteStatus(matchId);
+
+    if (!data.success) {
+      const description = panel.children[1];
+      description.textContent =
+        data.message || "La votación todavía no comenzó.";
+
+      const progressText = panel.children[2];
+      progressText.textContent = "Esperando a los 10 jugadores.";
+
+      if (startButton) {
+        startButton.disabled = true;
+        startButton.textContent = "Esperando votación";
+      }
+
+      return;
+    }
+
+    renderVotePanel(panel, data, mapElement, startButton);
+
+  } catch (error) {
+    const message = panel.querySelector(".vote-message");
+    message.className = "vote-message error";
+    message.textContent = error.message || "No se pudo actualizar la votación.";
+  } finally {
+    voteRequests[matchId] = false;
+  }
+}
+
+// Iniciar la actualización automática de la votación.
+function startVotePolling(matchId) {
+  refreshVoteStatus(matchId);
+
+  const interval = setInterval(() => {
+    const panel = document.getElementById("vote-panel-" + matchId);
+
+    if (!panel || !panel.isConnected) {
+      clearInterval(interval);
+      return;
+    }
+
+    if (document.visibilityState === "visible") {
+      refreshVoteStatus(matchId);
+    }
+  }, 3500);
+
+  voteIntervals.push(interval);
 }
 
 // UNIRSE A UNA PARTIDA
@@ -1592,6 +1878,11 @@ async function loadMatches() {
   chatIntervals.forEach(interval => clearInterval(interval));
   chatIntervals = [];
 
+  voteIntervals.forEach(interval => clearInterval(interval));
+  voteIntervals = [];
+
+  voteRequests = {};
+
   const container = document.getElementById("matchesList");
   const count = document.getElementById("matchCount");
 
@@ -1599,7 +1890,7 @@ async function loadMatches() {
   count.textContent = "Consultando...";
 
   try {
-    const response = await fetch("/api/matches");
+    const response = await fetch("/api/matches", { cache: "no-store" });
     const data = await response.json();
 
     if (!response.ok) {
@@ -1667,17 +1958,19 @@ async function loadMatches() {
       format.className = "muted";
       format.textContent = "5 vs 5";
 
-      top.appendChild(status);
-      top.appendChild(format);
+      top.append(status, format);
 
       const title = document.createElement("h3");
-      title.textContent = match.name;
+      title.textContent = match.name || "Partida";
 
       const map = document.createElement("p");
-      map.textContent = "Mapa: " + match.map;
+      map.className = "match-map";
+      map.textContent = "Mapa: " + (match.map || "Pendiente de votación");
 
       const fee = document.createElement("p");
-      fee.textContent = "Entrada demo: $" + Number(match.entry_fee).toFixed(2) + " USD por jugador";
+      fee.textContent =
+        "Entrada demo: $" + Number(match.entry_fee || 0).toFixed(2) +
+        " USD por jugador";
 
       const playerCount = document.createElement("div");
       playerCount.className = "player-count";
@@ -1693,15 +1986,18 @@ async function loadMatches() {
       teams.appendChild(
         renderTeam("TERRORISTAS", terroristPlayers, teamCapacity, "terrorists")
       );
+
       teams.appendChild(
         renderTeam("ANTITERRORISTAS", counterTerroristPlayers, teamCapacity, "counter-terrorists")
       );
 
       const unknownPlayers = Math.max(0, currentPlayers - players.length);
+
       if (unknownPlayers > 0) {
         const note = document.createElement("div");
         note.className = "unassigned-note";
-        note.textContent = unknownPlayers + " jugador(es) sin perfil disponible para mostrar su equipo.";
+        note.textContent =
+          unknownPlayers + " jugador(es) sin perfil disponible para mostrar su equipo.";
         teams.appendChild(note);
       }
 
@@ -1709,7 +2005,8 @@ async function loadMatches() {
       bottom.className = "match-bottom";
 
       const prize = document.createElement("b");
-      prize.textContent = "Pozo demo: $" + (Number(match.entry_fee) * 10).toFixed(2) + " USD";
+      prize.textContent =
+        "Pozo demo: $" + (Number(match.entry_fee || 0) * 10).toFixed(2) + " USD";
 
       const controls = document.createElement("div");
       controls.className = "match-controls";
@@ -1769,15 +2066,20 @@ async function loadMatches() {
         controls.appendChild(changeButton);
       }
 
-      // CONTROLES EXCLUSIVOS DEL CREADOR
+      // CONTROLES DEL CREADOR
+      let startButton = null;
+
       if (isCreator && isOpen) {
-        const startButton = document.createElement("button");
+        startButton = document.createElement("button");
         startButton.className = "btn start-match";
-        startButton.textContent = "Iniciar partida";
+        startButton.textContent = "Esperando votación";
+        startButton.disabled = true;
 
         startButton.addEventListener("click", function() {
+          if (startButton.disabled) return;
+
           const confirmed = window.confirm(
-            "¿Seguro que querés iniciar esta partida? Se necesitan 10 jugadores."
+            "¿Seguro que querés iniciar esta partida? Se necesitan 10 jugadores y una votación finalizada."
           );
 
           if (confirmed) {
@@ -1806,8 +2108,7 @@ async function loadMatches() {
         controls.appendChild(closeButton);
       }
 
-      bottom.appendChild(prize);
-      bottom.appendChild(controls);
+      bottom.append(prize, controls);
 
       const joinMessage = document.createElement("div");
       joinMessage.className = "join-message";
@@ -1819,26 +2120,36 @@ async function loadMatches() {
         joinNotice = null;
       }
 
-      card.appendChild(top);
-      card.appendChild(title);
-      card.appendChild(map);
-      card.appendChild(fee);
-      card.appendChild(playerCount);
-      card.appendChild(rosterTitle);
-      card.appendChild(teams);
-      card.appendChild(bottom);
+      card.append(
+        top,
+        title,
+        map,
+        fee,
+        playerCount,
+        rosterTitle,
+        teams,
+        bottom
+      );
 
       if (isInProgress) {
         const note = document.createElement("div");
         note.className = "match-status-note";
-        note.textContent = "Esta partida ya comenzó. No se aceptan nuevos jugadores ni cambios de equipo.";
+        note.textContent =
+          "Esta partida ya comenzó. No se aceptan nuevos jugadores ni cambios de equipo.";
         card.appendChild(note);
       }
 
       card.appendChild(joinMessage);
 
-      // EL CHAT SOLO SE MUESTRA A LOS JUGADORES UNIDOS
+      // PANEL DE VOTACIÓN Y CHAT PARA LOS JUGADORES UNIDOS
       if (isJoined) {
+        const votePanel = createVotePanel(match.id);
+        card.appendChild(votePanel);
+
+        if (isOpen) {
+          startVotePolling(match.id);
+        }
+
         card.appendChild(createChatPanel(match.id));
       }
 
@@ -1897,8 +2208,8 @@ document.getElementById("createForm").addEventListener("submit", async function(
 
     const data = await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.error || "No se pudo crear la partida.");
+    if (!response.ok || data.success === false) {
+      throw new Error(data.error || data.message || "No se pudo crear la partida.");
     }
 
     message.className = "form-message success";
