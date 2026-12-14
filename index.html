@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -1448,23 +1449,44 @@ async function fetchVoteStatus(matchId) {
   return data;
 }
 
-// Obtener el total de votos de un mapa desde los resultados.
+// Obtener el total de votos de un mapa.
+// Admite resultados en formato de array u objeto.
 function getMapVoteCount(results, mapName) {
-  if (!Array.isArray(results)) return 0;
+  if (Array.isArray(results)) {
+    const item = results.find(result => {
+      return String(result.map || result.name || "") === String(mapName);
+    });
 
-  const item = results.find(result => {
-    return String(result.map || result.name || "") === String(mapName);
-  });
+    if (!item) return 0;
 
-  if (!item) return 0;
+    return Number(
+      item.votes ??
+      item.vote_count ??
+      item.count ??
+      item.total ??
+      0
+    );
+  }
 
-  return Number(
-    item.votes ??
-    item.vote_count ??
-    item.count ??
-    item.total ??
-    0
-  );
+  if (results && typeof results === "object") {
+    const item = results[mapName];
+
+    if (typeof item === "number") {
+      return Number(item);
+    }
+
+    if (item && typeof item === "object") {
+      return Number(
+        item.votes ??
+        item.vote_count ??
+        item.count ??
+        item.total ??
+        0
+      );
+    }
+  }
+
+  return 0;
 }
 
 // Crear el panel de votación.
@@ -1518,7 +1540,8 @@ function createVotePanel(matchId) {
 }
 
 // Mostrar el estado actual de la votación.
-function renderVotePanel(panel, statusData, matchMapElement, startButton) {
+// IMPORTANTE: matchId se recibe como parámetro para poder enviar los votos.
+function renderVotePanel(matchId, panel, statusData, matchMapElement, startButton) {
   if (!panel || !panel.isConnected) return;
 
   const description = panel.children[1];
@@ -1537,9 +1560,8 @@ function renderVotePanel(panel, statusData, matchMapElement, startButton) {
     ? statusData.allowed_maps
     : [];
 
-  const results = Array.isArray(statusData.results)
-    ? statusData.results
-    : [];
+  // No convertir los resultados a array: la API puede devolver un objeto.
+  const results = statusData.results || [];
 
   const selectedMap = statusData.selected_map || null;
 
@@ -1591,6 +1613,7 @@ function renderVotePanel(panel, statusData, matchMapElement, startButton) {
       button.append(mapTitle, count);
 
       button.addEventListener("click", function() {
+        // matchId está disponible porque ahora forma parte de los parámetros.
         submitMapVote(matchId, mapName, button, panel);
       });
 
@@ -1721,7 +1744,8 @@ async function refreshVoteStatus(matchId) {
       return;
     }
 
-    renderVotePanel(panel, data, mapElement, startButton);
+    // Se pasa matchId a renderVotePanel para que los botones puedan votar.
+    renderVotePanel(matchId, panel, data, mapElement, startButton);
 
   } catch (error) {
     const message = panel.querySelector(".vote-message");
