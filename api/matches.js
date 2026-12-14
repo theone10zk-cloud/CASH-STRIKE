@@ -556,6 +556,60 @@ module.exports = async (req, res) => {
         });
       }
 
+      // VOTAR O CAMBIAR EL VOTO DE MAPA
+      if (body.action === "vote_map") {
+        const matchId = Number(body.match_id);
+        const map = body.map;
+
+        const allowedMaps = [
+          "Mirage",
+          "Inferno",
+          "Dust2",
+          "Ancient",
+          "Nuke",
+          "Anubis",
+          "Overpass"
+        ];
+
+        if (
+          !Number.isSafeInteger(matchId) ||
+          matchId <= 0 ||
+          typeof map !== "string" ||
+          !allowedMaps.includes(map)
+        ) {
+          return res.status(400).json({
+            error: "Los datos del voto no son válidos."
+          });
+        }
+
+        const response = await supabaseRequest("rpc/vote_map", {
+          method: "POST",
+          body: JSON.stringify({
+            p_match_id: matchId,
+            p_steam_id: steamId,
+            p_map: map
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Supabase vote error:", data);
+
+          return res.status(502).json({
+            error: "No se pudo registrar el voto."
+          });
+        }
+
+        if (!data || data.success !== true) {
+          return res.status(400).json({
+            error: data?.message || "No se pudo registrar el voto."
+          });
+        }
+
+        return res.status(200).json(data);
+      }
+
       // UNIRSE A UNA PARTIDA
       if (body.action === "join") {
         const matchId = Number(body.match_id);
