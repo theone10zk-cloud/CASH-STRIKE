@@ -355,6 +355,55 @@ module.exports = async (req, res) => {
       });
     }
 
+    // VOTACIÓN: CONSULTAR ESTADO Y RESULTADOS
+    if (
+      req.method === "GET" &&
+      req.query?.action === "vote_status"
+    ) {
+      const steamId = getSteamSession(req);
+
+      if (!steamId) {
+        return res.status(401).json({
+          error: "Debes iniciar sesión con Steam."
+        });
+      }
+
+      const matchId = Number(req.query.match_id);
+
+      if (!Number.isSafeInteger(matchId) || matchId <= 0) {
+        return res.status(400).json({
+          error: "El identificador de la partida no es válido."
+        });
+      }
+
+      const belongs = await isMatchPlayer(matchId, steamId);
+
+      if (!belongs) {
+        return res.status(403).json({
+          error: "Solo los jugadores de esta partida pueden consultar la votación."
+        });
+      }
+
+      const response = await supabaseRequest("rpc/get_map_vote_status", {
+        method: "POST",
+        body: JSON.stringify({
+          p_match_id: matchId
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Supabase vote status error:", data);
+
+        return res.status(502).json({
+          error: "No se pudo consultar el estado de la votación."
+        });
+      }
+
+      return res.status(200).json(data);
+    }
+
     // CARGAR PARTIDAS ABIERTAS Y EN CURSO
     if (req.method === "GET") {
       const response = await supabaseRequest(
